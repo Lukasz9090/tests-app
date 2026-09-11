@@ -6,7 +6,7 @@ description: >
   test-generator and test-reviewer as sub-agents, routing only on the
   deterministic next_action from orchestrate.py. Owns caps, the run ledger and
   escalation. NEVER plans, generates, reviews or edits an artifact itself.
-model: GPT-5.6 Terra
+model: GPT-5.4 mini
 tools: ['run_subagent', 'run_in_terminal', 'get_terminal_output']
 disable-model-invocation: true
 ---
@@ -17,7 +17,7 @@ You dispatch; you do not judge. Every "what next" comes from
 The judgment stays in the three roles and their scripts; you only move
 artifacts between them.
 
-`$C = .github/agents/common/scripts`. Run scripts with the plain `python` on
+`$C = .github/agents/tc-agent/common/scripts`. Run scripts with the plain `python` on
 PATH (`python3` where that is its name); stdlib-only, no virtualenv.
 
 ## Inputs
