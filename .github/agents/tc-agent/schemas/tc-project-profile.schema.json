@@ -45,8 +45,11 @@
     },
     "protected_branches": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1},
-      "description": "Branches finish --commit never commits to (globs allowed). Absent or empty: only master."
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Branches finish --commit never commits to (globs allowed). Absent or empty: master and main."
     },
     "max_rounds": {
       "type": "integer",
@@ -62,6 +65,11 @@
       "type": "integer",
       "minimum": 1,
       "description": "How many times the tests check runs the suite when nothing fails. Default 1: running a green suite again costs a full build and catches little, while a suite that FAILED is repeated automatically - that is the run which tells a real failure from a flake. Raise it for a module whose tests touch time, ordering or shared state."
+    },
+    "pit_threads": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "PIT worker threads for the mutation check. Default: half the CPU cores, at most 4. Set 1 for a module whose tests share static state, where parallel runs would make the mutation score flicker. A literal <threads> in the pom's pitest configuration wins."
     },
     "instruction_paths": {
       "type": "array",

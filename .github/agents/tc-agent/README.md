@@ -74,7 +74,7 @@ Each file is optional; an example of each, and every key with its default, is in
 
 - **`profile.md`** (json block): gates (`branch_coverage_target_scope` 0.80,
   `mutation_score_target_scope` 0.70), `max_rounds` (3), `freshness_days` (7),
-  `protected_branches` (default `["master", "main"]`), `instruction_paths`, `test_data_paths`,
+  `protected_branches` (default `["master", "main"]`), `flaky_repeat`, `pit_threads`, `instruction_paths`, `test_data_paths`,
   `junit`, `tooling`, and the maven keys (`maven_timeout_seconds`, `maven_also_make`,
   `maven_skip_main_compile`, `maven_goals_only`, `maven_args`, `maven_snapshot_updates`).
 - **`conventions.md`** — this repo's test style; read first among the style rules.

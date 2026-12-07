@@ -21,7 +21,7 @@ If you were about to write `"1"`, `"KEY-1"`, `"test"` or an invented literal for
 an id, account or product code, dictionary key, name or document number, that
 kind is uncovered.
 
-- **A path:** read that file (it counts against the 5-file escape hatch), use it,
+- **A path:** read that file (note it as `read:` like any other, tc-planner Phase 2), use it,
   and note "test data file: <path> (add it to the project's test-data-examples.md)".
 - **Questions:** per KIND, never per field, at most 3 ("Customer ids in this
   system: what does a real one look like?" covers `ownerCustomerId` and

@@ -2,8 +2,10 @@
 """Deterministic context pack builder for the Planner and the Generator.
 
 Discovers the target's context slice mechanically (no LLM, no tokens):
-target source, level-1 dependencies (full), level-2 (signatures only),
-existing tests (with a count of their AI-generated methods and placeholders),
+target source, level-1 data types (full), level-1 collaborators and level-2
+types (signatures only - the planner opens a body it needs), the target's own
+test classes (with a count of their AI-generated methods and placeholders; other
+tests that use the target are only listed),
 builders/fixtures, enums, and the REPO CONVENTIONS section: the repository's
 own instruction files, filtered by `applyTo`. Enforces the context budget in
 code and writes a single context-pack.md the agents read as their main input.
@@ -403,10 +405,14 @@ def main():
     generated_names = {f.stem for f in generated} - {f.stem for f in all_src}
     own_pkg = [f for f in target_file.parent.glob("*.java") if f != target_file]
 
-    # --- deps: level 1 full, level 2 signatures ---
+    # --- deps: level-1 data types full; collaborators and level 2 as signatures ---
+    # A collaborator (service, repository, client...) is mocked in a unit test: its
+    # signatures are what a test needs, and its body was most of a big pack. The
+    # planner opens a body it does need (tc-planner Phase 2).
     l1 = local_deps(target_text, all_by_name, own_pkg)
+    collaborators = {n for n in l1 if SERVICE_LIKE.search(n)}
     l2 = set()
-    for d in l1:
+    for d in l1 - collaborators:
         f = all_by_name.get(d)
         if f:
             l2 |= local_deps(read(f), all_by_name,
@@ -429,6 +435,10 @@ def main():
     test_pool = c.java_files(test_roots)
     _say(f"{len(test_pool)} test file(s) in scope; asking git which ones use {cname}")
     tests = sorted({f for f in test_pool if cname in f.stem} | set(uses([cname], test_pool)))
+    # The target's own test classes go in whole; a test of another class that merely
+    # mocks or calls the target is listed - for a widely used class those were dozens.
+    own_tests = [f for f in tests if f.stem.startswith(cname)]
+    other_tests = [f for f in tests if f not in own_tests]
     builder_pat = re.compile(r"(Builder|Factory|Fixtures?|TestData|Mother)$")
     # Builders of the DATA the target works with: test-side builders/fixtures that use
     # the target or one of its level-1 data types (one git grep for all names).
@@ -563,18 +573,24 @@ def main():
         out.append(block)
         budget -= len(block)
     add("TARGET", target_file, target_text)
-    for f in sorted(set(tests)):
+    for f in own_tests:
         summary = test_summary(f)
         add(f"EXISTING TEST ({summary})" if summary else "EXISTING TEST", f, read(f))
     for f in sorted(set(builders)):
         add("BUILDER/FIXTURE", f, read(f))
     for f in sorted(set(enums)):
         add("ENUM", f, read(f))
-    for name in sorted(l1):
+    for name in sorted(l1 - collaborators):
         f = all_by_name.get(name)
         if f:
             add("GENERATED SOURCE (build output, full)" if name in generated_names
                 else "DEPENDENCY (level 1, full)", f, read(f))
+    for name in sorted(collaborators):
+        f = all_by_name.get(name)
+        if f:
+            label = ("GENERATED SOURCE (build output, signatures)" if name in generated_names
+                     else "COLLABORATOR (level 1, signatures - open the file for its body)")
+            add(label, f, signatures_only(read(f)), with_numbers=False)
     for name in sorted(l2):
         f = all_by_name.get(name)
         if f:
@@ -582,6 +598,10 @@ def main():
             if name in generated_names:
                 label = "GENERATED SOURCE (build output, signatures)"
             add(label, f, signatures_only(read(f)), with_numbers=False)
+
+    if other_tests:
+        out.append("\n## OTHER TESTS THAT USE THE TARGET (not included - open one when you need it)\n")
+        out.extend(f"- {f.relative_to(repo).as_posix()}" for f in other_tests)
 
     if external:
         out.append("\n## TYPES FROM DEPENDENCIES (not in this pack)\n")
@@ -594,20 +614,21 @@ def main():
     out.append("\n## MANIFEST (all files included above)\n")
     for f in [target_file, *[all_by_name[n] for n in sorted(l1 | l2)
                              if n in all_by_name],
-              *sorted(set(tests)), *sorted(set(builders)), *sorted(set(enums))]:
+              *own_tests, *sorted(set(builders)), *sorted(set(enums))]:
         out.append(f"- {f.relative_to(repo)}")
     if notes:
         out.append("\n## NOTES\n")
         out.extend(f"- {n}" for n in notes)
 
-    _say(f"context pack: {len(tests)} test file(s), {len(builders)} builder(s), "
-         f"{len(l1)} dependency file(s)")
+    _say(f"context pack: {len(own_tests)} test file(s) (+{len(other_tests)} listed), "
+         f"{len(builders)} builder(s), {len(l1)} dependency file(s) ({len(collaborators)} as signatures)")
     dest = run_dir / "context-pack.md"
     dest.write_text("\n".join(out), encoding="utf-8")
     print(f"WRITTEN: {dest.relative_to(repo).as_posix()}")
     print(f"  target={cname} method={method or '-'} "
-          f"deps_l1={len(l1)} deps_l2={len(l2)} generated={len(generated_names & (l1 | l2))} "
-          f"external={len(external)} tests={len(tests)} "
+          f"deps_l1={len(l1)} collaborators={len(collaborators)} deps_l2={len(l2)} "
+          f"generated={len(generated_names & (l1 | l2))} "
+          f"external={len(external)} tests={len(own_tests)} other_tests={len(other_tests)} "
           f"builders={len(builders)} enums={len(enums)} "
           f"instructions={len(instructions)} size={MAX_TOTAL_CHARS - budget} chars")
 

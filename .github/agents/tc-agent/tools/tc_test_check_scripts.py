@@ -648,6 +648,20 @@ def test_maven_args_from_the_profile_reach_the_command():
         tc._PROFILE_CACHE.clear()
 
 
+def test_pit_threads_default_and_profile():
+    import os
+    import tc_common as tc
+    with FixtureRepo() as repo:
+        tc._PROFILE_CACHE.clear()
+        expect("default: half the cores, 1..4", tc.pit_threads(repo.root),
+               max(1, min(4, (os.cpu_count() or 2) // 2)))
+        repo.write(".github/tc-agent-project-config/profile.md",
+                   '# p\n\n```json\n{"schema_version": 1, "pit_threads": 1}\n```\n')
+        tc._PROFILE_CACHE.clear()
+        expect("the profile sets it", tc.pit_threads(repo.root), 1)
+        tc._PROFILE_CACHE.clear()
+
+
 def test_a_run_does_not_re_resolve_snapshots():
     """Two checks of one run must see the same dependencies - and not wait for them."""
     import tc_common as tc

@@ -75,6 +75,7 @@ def main() -> int:
         if tests_report.exists() and c.payload(tests_report).get("dependencies_missing"):
             raise c.CheckError(f"{install} (the tests check had to build them with -am)")
 
+        history = (c.checks_dir(directory) / "pit-history.bin").resolve()
         command = (
             c.mvn_base(repo)
             + c.module_args(module)
@@ -90,6 +91,12 @@ def main() -> int:
                 f"-Dpit.targetTests={','.join(tests)}",
                 "-DoutputFormats=XML",
                 "-DtimestampedReports=false",
+                f"-Dthreads={c.pit_threads(repo)}",
+                # Incremental analysis within THIS run: rounds 2 and 3 re-run only the
+                # mutants whose class or covering tests changed. Kept in the run
+                # directory, so another run never inherits stale results.
+                f"-DhistoryInputFile={history}",
+                f"-DhistoryOutputFile={history}",
             ]
         )
 

@@ -246,6 +246,35 @@ def test_only_files_that_use_the_target_are_packed():
         c._GIT_INDEX_CACHE.clear()
 
 
+def test_collaborators_are_signatures_and_other_tests_only_listed():
+    """A mocked collaborator's body and another class's test were most of a big pack."""
+    with FixtureRepo() as repo:
+        repo.write("src/main/java/com/acme/PriceService.java",
+                   "package com.acme;\npublic class PriceService {\n"
+                   "    public int price(Order o) {\n        int secretBody = 42;\n        return secretBody;\n    }\n}\n")
+        repo.write("src/main/java/com/acme/Order.java",
+                   "package com.acme;\npublic class Order {\n    int dataField = 7;\n}\n")
+        repo.write(repo.target_path,
+                   "package com.acme;\npublic class OrderService {\n  PriceService prices;\n"
+                   "  public int total(Order o) { return prices.price(o); }\n}\n")
+        repo.write("src/test/java/com/acme/OrderServiceTest.java",
+                   "package com.acme;\nimport org.junit.jupiter.api.Test;\n"
+                   "class OrderServiceTest { @Test void ownTestBody() { new OrderService(); } }\n")
+        repo.write("src/test/java/com/acme/CheckoutControllerTest.java",
+                   "package com.acme;\nimport org.junit.jupiter.api.Test;\n"
+                   "class CheckoutControllerTest { OrderService s; @Test void foreignTestBody() {} }\n")
+        c._GIT_INDEX_CACHE.clear()
+        pack = build(repo)
+        expect_true("the data type is in full", "dataField" in pack)
+        expect_true("the collaborator is labelled", "COLLABORATOR (level 1, signatures" in pack)
+        expect_true("its signature is there", "public int price(Order o)" in pack)
+        expect_true("its body is not", "secretBody" not in pack)
+        expect_true("the target's own test is in full", "ownTestBody" in pack)
+        expect_true("another class's test is listed", "CheckoutControllerTest.java" in pack)
+        expect_true("but not its body", "foreignTestBody" not in pack)
+        c._GIT_INDEX_CACHE.clear()
+
+
 def test_generated_sources_and_external_types():
     """An OpenAPI-style client generated into target/ is API the target calls."""
     with FixtureRepo() as repo:

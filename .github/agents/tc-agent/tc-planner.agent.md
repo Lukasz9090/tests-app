@@ -77,9 +77,12 @@ Do not explore with ad-hoc grep or find. Run
 and read `<run_dir>/context-pack.md` (`contracts.md` §5). On `TARGET_AMBIGUOUS`
 stop with `NEEDS_CLARIFICATION` and a `reason` naming the candidates.
 
-Escape hatch: when the pack clearly lacks something, read AT MOST 5 extra files
-and list each under `context.notes` with the reason. When 5 is not enough, stop
-with `BLOCKED`.
+The pack is deliberately lean: collaborators (services, repositories, clients)
+appear as signatures, other tests that use the target only by path. When a
+scenario needs a body the pack does not show, open THAT file — a targeted read
+of a path the pack names (or one it leads to), never an exploratory grep or find
+across the repository. List every file you opened under `context.notes` as
+`read: <path> — <why>`; the generator reads the same files.
 
 ### Phase 3 — evidence
 

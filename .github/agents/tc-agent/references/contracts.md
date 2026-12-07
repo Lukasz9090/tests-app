@@ -96,7 +96,9 @@ placeholders in §A2.
 `<run_dir>/context-pack.md` (built by `tc_build_context.py`) is the main source
 about the repository: TEST FRAMEWORK, TEST DATA, DATA EXAMPLES (how tests
 anywhere in the repo fill the fields this target uses), REPO CONVENTIONS, the
-target, its existing tests, builders, enums and dependencies. Every source block
+target, its own test classes, builders, enums and its data types in full;
+collaborators (services, repositories, clients) and level-2 types as signatures,
+other tests that use the target by path only — open such a file when you need it. Every source block
 shows the FILE's own line numbers in its left column: a ref (`path:NN`) comes
 from that column, never from counting lines of the pack.
 

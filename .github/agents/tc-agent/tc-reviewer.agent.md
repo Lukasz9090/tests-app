@@ -25,8 +25,10 @@ CONVENTIONS) is what Stage 2 judges, and your mode file decides failing assertio
 
 `dispatch`: `run_dir`, `plan_path`, `report_path`, `previous_review_path` (or
 null), `review_path` (the file you write), `label` (e.g. `v1-r2`), `run_digest`
-(what the whole run has written so far) and `references`. Also read `run.json`
-and `<run_dir>/context-pack.md`.
+(what the whole run has written so far) and `references`. Also read `run.json`,
+the target and the test files themselves, and `<run_dir>/context-pack.md` only up
+to its `## TARGET` heading (framework, test data, REPO CONVENTIONS, the spec) —
+the sources below it you have as files; open a ref's file when a check needs it.
 
 `$S` = `.github/agents/tc-agent/scripts`; every check takes
 `<target> --repo . --run <run_id> --label <label>`.

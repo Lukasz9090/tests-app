@@ -22,10 +22,13 @@ First read every file in `dispatch.references` (`contracts.md` §1) — all of
 
 `dispatch`: `run_dir`, `plan_path`, `report_path` (the file you write),
 `review_path` (null when there is no review yet) and `references`. Read
-`run.json` (mode and interactive go into every Javadoc), the plan, the review
-when there is one, and `<run_dir>/context-pack.md` — its REPO CONVENTIONS
-override §B, never §A. You cannot build a missing pack: then note "no context
-pack — worked from the plan alone" and read only the files the evidence refs name.
+`run.json` (mode and interactive go into every Javadoc), the plan, and
+`<run_dir>/context-pack.md` — its REPO CONVENTIONS override §B, never §A — plus
+every file the plan lists in `context.notes` as `read:`. A repair round reads
+less: the review, your test file, the lines the feedback names, and the pack only
+up to its `## TARGET` heading; open a source file only when the fix needs it.
+You cannot build a missing pack: then note "no context pack — worked from the
+plan alone" and read only the files the evidence refs name.
 
 ## What to write
 

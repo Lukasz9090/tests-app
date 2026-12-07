@@ -59,6 +59,7 @@ All optional — a key that is absent takes its default. Details below the table
 | `freshness_days` | 7 | characterization without `--interactive` refuses younger code |
 | `protected_branches` | `["master", "main"]` | branches `--commit` never commits to; a list replaces the default |
 | `flaky_repeat` | 1 | how many times a suite that did not fail is run |
+| `pit_threads` | half the cores, max 4 | PIT threads; `1` when tests share static state |
 | `instruction_paths` | — | extra instruction files for REPO CONVENTIONS |
 | `test_data_paths` | — | files of example business values for TEST DATA |
 | `junit` | from the tests | `"4"` / `"5"` when the detection is wrong |

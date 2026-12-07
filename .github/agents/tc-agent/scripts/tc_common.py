@@ -586,6 +586,20 @@ def flaky_repeat(repo: Path) -> int:
     return max(1, value)
 
 
+def pit_threads(repo: Path) -> int:
+    """PIT worker threads (profile `pit_threads`). Default: half the cores, at most 4.
+
+    Mutation analysis is the slowest check of a round. Unit tests of one class are
+    almost always safe to run in parallel; set 1 for a module whose tests share
+    static state, where parallel minions would make the score flicker.
+    """
+    value = profile(repo).get("pit_threads")
+    try:
+        return max(1, int(value)) if value is not None else max(1, min(4, (os.cpu_count() or 2) // 2))
+    except (TypeError, ValueError):
+        return 1
+
+
 def maven_args(repo: Path) -> list:
     """Extra flags for every maven call (profile `maven_args`), e.g. -o, -T1C."""
     return [str(a) for a in profile(repo).get("maven_args", []) or []]

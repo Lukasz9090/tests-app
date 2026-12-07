@@ -52,6 +52,17 @@ Prompty ról, `references/` i schematy różnią się od B2 tylko nazwami oraz d
   §A1 + generator: starszych formatów metadanych z istniejących testów / instrukcji repo się nie kopiuje
   (zgłoszenie: druga linia `tc-agent-mode`). Do potwierdzenia porównaniem na tym samym celu.
 
+- 2026-12-07 (optymalizacja, decyzja użytkownika: punkty 1-3):
+  1. Recenzent czyta cel, pliki testów i pakiet tylko do nagłówka `## TARGET` (framework, dane, konwencje, spec);
+     generator w rundzie naprawczej: recenzja, plik testów, wskazane linie, pakiet do `## TARGET`.
+  2. PIT: `-Dthreads` (klucz profilu `pit_threads`, domyślnie połowa rdzeni, max 4) i historia mutacji
+     w katalogu przebiegu (`checks/pit-history.bin`) - rundy 2-3 liczą tylko zmienione mutanty.
+  3. Hybryda pakietu: kolaboratorzy poziomu 1 (`SERVICE_LIKE`) jako sygnatury, poziom 2 liczony tylko od typów
+     danych, testy innych klas używające celu tylko jako lista ścieżek. Planer bez limitu 5 plików: celowane
+     odczyty plików wskazanych przez pakiet (bez eksploracyjnego grep), każdy jako `read: <ścieżka> — <po co>`
+     w `context.notes`; generator czyta te same pliki.
+  Do potwierdzenia porównaniem na tym samym celu (rozmiar pakietu, liczba odczytów planera, czas PIT, wynik).
+
 ## Nie przeniesione (kandydaci, każdy osobno i tylko po porównaniu)
 
 - plan naprawczy tylko ze zmianami, generator bez recenzji przy nowym planie, `gate_checks` (B3 E0, D98);
