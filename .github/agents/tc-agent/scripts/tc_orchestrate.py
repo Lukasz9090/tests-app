@@ -181,7 +181,14 @@ def rounds_spent(d: Path) -> int:
     return sum(len(review_iterations(d, n)) for n in plan_versions(d))
 
 
-REFERENCES = Path(__file__).resolve().parent.parent / "references"
+PACKAGE = Path(__file__).resolve().parent.parent      # repo copy or ~/.copilot/agents/tc-agent
+REFERENCES = PACKAGE / "references"
+
+
+def package_paths(repo: Path) -> dict:
+    """Where the roles find the scripts and schemas: repo-relative for a copy in the
+    repository, absolute for a global install - the roles never guess the location."""
+    return {"scripts": rel(PACKAGE / "scripts", repo), "schemas": rel(PACKAGE / "schemas", repo)}
 
 
 def references_for(role: str, run: dict, derive: dict, repo: Path) -> list:
@@ -363,7 +370,7 @@ def cmd_start(args) -> int:
         "run_dir": rel(directory, repo),
         "derive_state": {"next_action": state["next_action"], "reasons": state["reasons"],
                          "detail": state.get("detail")},
-        "next": f"python .github/agents/tc-agent/scripts/tc_orchestrate.py state {args.target} "
+        "next": f"python {rel(PACKAGE / 'scripts' / 'tc_orchestrate.py', repo)} state {args.target} "
                 f"--repo . --run {run_id}",
     }, indent=2, ensure_ascii=False))
     return 0
@@ -533,7 +540,10 @@ def cmd_state(args) -> int:
     except c.CheckError as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    print(json.dumps(compute_state(repo, directory), indent=2, ensure_ascii=False))
+    out = compute_state(repo, directory)
+    if isinstance(out.get("dispatch"), dict):
+        out["dispatch"].update(package_paths(repo))
+    print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0
 
 

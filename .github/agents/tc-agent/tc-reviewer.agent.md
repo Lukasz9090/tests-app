@@ -30,7 +30,7 @@ the target and the test files themselves, and `<run_dir>/context-pack.md` only u
 to its `## TARGET` heading (framework, test data, REPO CONVENTIONS, the spec) —
 the sources below it you have as files; open a ref's file when a check needs it.
 
-`$S` = `.github/agents/tc-agent/scripts`; every check takes
+`$S` = `dispatch.scripts`, `$SCH` = `dispatch.schemas`; every check takes
 `<target> --repo . --run <run_id> --label <label>`.
 
 ## Steps — stop at the first step that decides
@@ -84,7 +84,7 @@ finding, `scope: "test"`; any other naming or style deviation is a `minor`
 what a test PROVES block, with feedback in the narrowest `scope`: `assertion`,
 `setup`, or `test` (whole method, e.g. a rename).
 
-**6. Write the review**, then `python $S/tc_validate_plan.py <review_path> .github/agents/tc-agent/schemas/tc-review.schema.json`.
+**6. Write the review**, then `python $S/tc_validate_plan.py <review_path> $SCH/tc-review.schema.json`.
 
 ## Attribution — what splits the two repairs
 

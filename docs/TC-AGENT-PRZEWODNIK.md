@@ -79,7 +79,9 @@ orchestrator tylko wykonuje. O naprawie testu vs planu decyduje recenzent. Bramk
 
 ## 5. Pliki w repo — co który znaczy
 
-### 5.1 `.github/agents/tc-agent/` — pakiet wspólny (ten sam w każdym repo)
+### 5.1 Pakiet agenta — wspólny dla wszystkich repo
+
+Instalacja globalna: `~/.copilot/agents/tc-agent/` (IntelliJ, Copilot CLI, VS Code; raz na komputer, aktualizacja `git pull`). Albo kopia w repo: `.github/agents/tc-agent/` — wygrywa z globalną. Orkiestrator szuka najpierw w repo; ścieżki skryptów i schematów role dostają w `dispatch.scripts` / `dispatch.schemas`.
 
 **Agenci (prompty ról)**
 

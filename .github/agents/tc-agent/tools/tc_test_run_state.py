@@ -818,5 +818,18 @@ def test_a_green_check_keeps_the_tail_of_its_log():
         expect("a short log is left alone", short.read_text(encoding="utf-8"), "one\ntwo\n")
 
 
+def test_roles_are_told_where_the_package_is():
+    """A global install (~/.copilot/agents/tc-agent) lives outside the repository:
+    the dispatch then carries absolute paths, a copy in the repo stays relative."""
+    with FixtureRepo() as repo:
+        paths = o.package_paths(repo.root)
+        expect_true("outside the repo: absolute scripts path",
+                    Path(paths["scripts"]).is_absolute() and paths["scripts"].endswith("/scripts"))
+        expect_true("and schemas next to it", paths["schemas"].endswith("/schemas"))
+    inside = o.PACKAGE.parent.parent.parent          # the repo that holds .github/agents/tc-agent
+    expect("inside the repo: relative", o.package_paths(inside)["scripts"],
+           ".github/agents/tc-agent/scripts")
+
+
 if __name__ == "__main__":
     sys.exit(run_all(globals(), "RUN_LIFECYCLE_OK"))

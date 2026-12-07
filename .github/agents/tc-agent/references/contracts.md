@@ -44,7 +44,7 @@ no comments, never a second ```json fence. Any fenced block holds valid content 
 its language: ```java only compilable Java, never with line numbers — quote
 numbered code as ```text.
 
-| artifact (in the run directory) | written by | schema (`$SCH` = `.github/agents/tc-agent/schemas`) |
+| artifact (in the run directory) | written by | schema (`$SCH` = `dispatch.schemas`) |
 |---|---|---|
 | `run.json` | `tc_orchestrate.py start` | — (mode, interactive, spec, max_rounds, commit) |
 | `derive-state.md` | `tc_derive_state.py` | — (read it, never edit it) |
@@ -57,7 +57,7 @@ numbered code as ```text.
 
 Validate before you finish:
 
-    python .github/agents/tc-agent/scripts/tc_validate_plan.py <file> <schema>
+    python $S/tc_validate_plan.py <file> <schema>          ($S = dispatch.scripts)
 
 A validator reports a defect in YOUR artifact, and the only answer is to fix the
 field it names. Never delete a field, drop a scenario, strip evidence or make a
@@ -112,7 +112,9 @@ problem, not untestable behavior.
 
 Run them with the plain `python` on PATH (`python3` where that is its name). One
 dependency, `jsonschema`, for the validators:
-`pip install -r .github/agents/tc-agent/requirements.txt`. Maven only; every
+`pip install -r <package>/requirements.txt`. The package is `.github/agents/tc-agent` in
+the repository or a global install; `dispatch.scripts` / `dispatch.schemas` say which
+(absolute when global). Maven only; every
 check script drives `mvn` and roles never run `mvn` themselves.
 
 | exit code | meaning |

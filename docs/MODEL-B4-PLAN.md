@@ -63,6 +63,12 @@ Prompty ról, `references/` i schematy różnią się od B2 tylko nazwami oraz d
      w `context.notes`; generator czyta te same pliki.
   Do potwierdzenia porównaniem na tym samym celu (rozmiar pakietu, liczba odczytów planera, czas PIT, wynik).
 
+- 2026-12-07 (decyzja użytkownika: jeden agent dla wielu projektów, IntelliJ + Copilot CLI): instalacja globalna
+  w `~/.copilot/agents/tc-agent` (folder agentów użytkownika w IntelliJ i Copilot CLI) albo kopia w repo, która
+  wygrywa. Orkiestrator: `$P` = repo, jeśli ma pakiet, inaczej `$HOME/.copilot/agents/tc-agent`; `state` dokłada do
+  `dispatch` ścieżki `scripts` / `schemas` (bezwzględne przy instalacji globalnej), role nie znają lokalizacji.
+  Podagenci: narzędzie hosta (`run_subagent` w IDE, agent/task w CLI). Konfiguracja projektu bez zmian.
+
 ## Nie przeniesione (kandydaci, każdy osobno i tylko po porównaniu)
 
 - plan naprawczy tylko ze zmianami, generator bez recenzji przy nowym planie, `gate_checks` (B3 E0, D98);

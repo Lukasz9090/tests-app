@@ -22,7 +22,8 @@ value — when nothing backs one, the scenario is deferred with a question.
 ## Input
 
 `dispatch`: `run_dir`, `plan_path`, `review_path` (null on the first plan),
-`known_test_data` (what a human answered earlier in this run) and `references`.
+`known_test_data` (what a human answered earlier in this run), `references`, and
+`scripts` / `schemas` — the package folders, written `$S` / `$SCH` below.
 
 From the run directory: `run.json` and `derive-state.md`. Its `reasons` set the scope:
 
@@ -72,7 +73,7 @@ your mode file.
 
 Do not explore with ad-hoc grep or find. Run
 
-    python .github/agents/tc-agent/scripts/tc_build_context.py <target> --repo . --run <run_id>
+    python $S/tc_build_context.py <target> --repo . --run <run_id>
 
 and read `<run_dir>/context-pack.md` (`contracts.md` §5). On `TARGET_AMBIGUOUS`
 stop with `NEEDS_CLARIFICATION` and a `reason` naming the candidates.
@@ -124,7 +125,7 @@ Every scenario gets a `priority` and `implementation_hints`:
 
 Write the draft at `dispatch.plan_path`, then run
 
-    python .github/agents/tc-agent/scripts/tc_evidence_strength.py <plan_path> --write
+    python $S/tc_evidence_strength.py <plan_path> --write
 
 `strong` and `medium` stay in `scenarios`; `weak` moves to `deferred` with a
 `reason`, a `placeholder_method` (same naming rule) and, where it helps, a
@@ -144,8 +145,8 @@ Write the draft at `dispatch.plan_path`, then run
 
 ### Phase 6 — verify and validate
 
-    python .github/agents/tc-agent/scripts/tc_verify_refs.py <plan_path> --repo .
-    python .github/agents/tc-agent/scripts/tc_validate_plan.py <plan_path> .github/agents/tc-agent/schemas/tc-test-plan.schema.json
+    python $S/tc_verify_refs.py <plan_path> --repo .
+    python $S/tc_validate_plan.py <plan_path> $SCH/tc-test-plan.schema.json
 
 - `NAME_COLLISION` — a planned name exists in the test file (without `replaces`)
   or two entries share one: pick a name that says which operation is tested;

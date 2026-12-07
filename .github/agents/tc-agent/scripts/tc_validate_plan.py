@@ -41,7 +41,7 @@ def _validator(schema: dict):
     except ImportError as exc:
         raise RuntimeError(
             "this check needs the jsonschema library: pip install -r "
-            ".github/agents/tc-agent/requirements.txt (or pip install jsonschema)"
+            f"{Path(__file__).resolve().parent.parent / 'requirements.txt'} (or pip install jsonschema)"
         ) from exc
     return Draft202012Validator(schema)
 

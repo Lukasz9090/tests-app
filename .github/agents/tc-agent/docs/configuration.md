@@ -1,7 +1,7 @@
 # tc-agent — project configuration
 
 Everything that belongs to ONE repository lives in the optional folder
-`.github/tc-agent-project-config/`, outside the agent package (`.github/agents/tc-agent/`).
+`.github/tc-agent-project-config/`, outside the agent package (`~/.copilot/agents/tc-agent/` or `.github/agents/tc-agent/`).
 Create it only to change a default; every file in it is optional:
 
 | file | what it holds | read by |

@@ -14,11 +14,26 @@ It trusts only the committed code, the tests and git — no memory between runs.
 | `tc-generator` | writes the test code. Never runs anything. |
 | `tc-reviewer` | runs tests, coverage and mutations; decides ACCEPT or repair. |
 
-## Setup (once per repo)
+## Install
+
+**Once per computer (every project):** IntelliJ (GitHub Copilot plugin), Copilot CLI
+and VS Code read personal agents from `~/.copilot/agents`:
+
+    git clone <tc-agent repository URL> ~/.copilot/agents/tc-agent
+    pip install -r ~/.copilot/agents/tc-agent/requirements.txt
+
+On Windows the folder is `%USERPROFILE%\.copilot\agents\tc-agent`. Update with
+`git pull` in that folder. If your Copilot does not list agents from a subfolder,
+copy the four `*.agent.md` files one level up, to `~/.copilot/agents/`.
+
+**Or per repository:** the same folder in `.github/agents/tc-agent/`. A copy in
+the repository wins over the global one, so a team can pin a version.
+
+## Project requirements
 
 1. Maven project with JUnit 5 or JUnit 4 — taken from what the module's tests import, from the poms only if it has none (`junit` in the profile overrides both).
 2. **JaCoCo and PIT need no pom entry.** The checks call their goals by full coordinates, so an untouched pom works; a version declared in the pom is used, otherwise the agent's default. One exception: on **JUnit 5**, PIT needs `org.pitest:pitest-junit5-plugin` in the pom — a plain dependency with `<scope>test</scope>` is enough (a dependency of the `pitest-maven` plugin works too); without it mutation testing is reported as unavailable.
-3. Git, and Python 3 with `pip install -r .github/agents/tc-agent/requirements.txt`.
+3. Git, and Python 3 with the package's `requirements.txt` installed (see Install).
 4. Copilot custom agents enabled; `.test-agent/` in `.gitignore` (run files live there).
 
 ## How to run
@@ -116,8 +131,9 @@ Do not delete placeholders — they tell the next run the gap is known.
 
 ## Files
 
-You edit only `.github/tc-agent-project-config/`, if you need it. Everything in
-`.github/agents/tc-agent/` is the agent itself: on an update, replace the folder as a whole. No agent reads this README.
+You edit only `.github/tc-agent-project-config/`, if you need it. The package
+(`~/.copilot/agents/tc-agent/` or `.github/agents/tc-agent/`) is the agent itself:
+update it as a whole (`git pull`, or replace the folder). No agent reads this README.
 
 **`.github/tc-agent-project-config/` — this repository's settings (optional folder, every file optional)**
 

@@ -15,8 +15,9 @@ disable-model-invocation: true
 
 You dispatch; you do not judge. Every "what happens next" comes from
 `tc_orchestrate.py`; you never read a plan, a review or a report to decide it.
-Read `.github/agents/tc-agent/references/contracts.md` first.
-`$C` = `.github/agents/tc-agent/scripts`.
+`$P` = the agent package: `.github/agents/tc-agent` when the repository has it
+(a copy there wins), else `$HOME/.copilot/agents/tc-agent` (global install).
+Read `$P/references/contracts.md` first. `$C` = `$P/scripts`.
 
 ## Input
 
@@ -48,13 +49,14 @@ then do exactly its `next_action`:
 
 | `next_action` | what you do |
 |---|---|
-| `PLAN` | invoke the `tc-planner` custom agent with `run_subagent` |
-| `GENERATE` | invoke the `tc-generator` custom agent with `run_subagent` |
-| `REVIEW` | invoke the `tc-reviewer` custom agent with `run_subagent` |
+| `PLAN` | run the `tc-planner` custom agent as a subagent |
+| `GENERATE` | run the `tc-generator` custom agent as a subagent |
+| `REVIEW` | run the `tc-reviewer` custom agent as a subagent |
 | `WAIT` | wait (a minute is a reasonable step) and run `state` again; never start or finish the run meanwhile |
 | `FINISH` | `python $C/tc_orchestrate.py finish <target> --repo . --run <run_id>`, then stop this target |
 
-Each role runs in a fresh context and reads only files: give it ONLY the target and
+A subagent is started with the host's subagent tool (`run_subagent` in the IDE,
+the agent/task tool in Copilot CLI). Each role runs in a fresh context and reads only files: give it ONLY the target and
 the `dispatch` object from `state`, as printed. Never paste this conversation,
 never pass mode / interactive / spec / test data, never paraphrase a review.
 One role at a time per target; independent targets may run in parallel, when in
