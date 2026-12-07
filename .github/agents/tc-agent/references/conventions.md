@@ -35,6 +35,8 @@ may follow — only a frozen known bug (`Note: reported as defect: <what>`) or a
 human's answer (`Note: human-confirmed: <what>`). Any other line is a defect.
 Never add these lines to a method you did not write, never remove them from one
 you repair, and when you rewrite a method (`replaces`) replace its whole Javadoc.
+Older metadata formats seen in existing tests or repo instructions are never
+copied — the line above is the whole Javadoc.
 
 **A2. Placeholders.** A scenario that is deferred, or cannot be implemented
 soundly, becomes an empty, disabled method:
@@ -114,9 +116,10 @@ LocalDateTime.now(clock)"). A flaky test is the worst possible output.
 **A6. Boundaries.** Never modify production code. Never mock the class under
 test. Never delete a test — recommend it instead.
 
-**A7. One scenario, one method.** A parameterized test may cover sibling
-scenarios of the same shape; list each covered scenario's description in a
-`Note:` line.
+**A7. One scenario, one method.** A scenario is a behavior, not an input: cases
+that run the same flow and differ only in input and expected value are rows of
+ONE scenario's `data.cases` and become ONE test — JUnit 5 `@ParameterizedTest`
+(`@CsvSource` for plain values, `@MethodSource` for objects); JUnit 4: `junit4.md`.
 
 ## §B — Defaults (a repo instruction may replace any of these)
 
@@ -172,3 +175,14 @@ across tests (`validRequest()`, `activeOffer()`).
 
 **B7. Test class:** `<Target>Test` in the target's package under the test root,
 unless a test class for the target already exists — then add to that one.
+
+**B8. Size.** Write the shortest class that proves the plan; a human reviews it
+in one sitting. A test body is typically under 15 lines, and a test class many
+times longer than its target means repetition, not thoroughness:
+- arrange shared by tests is a field, `@BeforeEach` or a helper (B6) taking only
+  the values a test changes;
+- `verify` only the interaction the scenario is about — no
+  `verifyNoMoreInteractions` / `verifyZeroInteractions` unless the scenario is
+  "X is not called";
+- one assertion chain on the result, not one statement per field;
+- no comments besides the three section lines.

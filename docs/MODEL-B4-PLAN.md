@@ -43,6 +43,15 @@ Prompty ról, `references/` i schematy różnią się od B2 tylko nazwami oraz d
   `tc-agent-deferred`, `tc-agent-note`; powód zaślepki tylko w `@Disabled("AI deferred: …")`, rozbieżność ze spec
   tylko w `@Disabled("AI spec-mismatch: …")`. Stary format nie jest czytany (decyzja: starymi testami się nie przejmujemy).
 
+- 2026-12-07 (zgłoszenie użytkownika: klasa testowa 900 linii przy małym celu, JUnit 4): rozmiar wyłącznie regułami
+  w promptach, bez nowego skryptu. Scenariusz = zachowanie, nie wejście: przypadki o tym samym przebiegu to wiersze
+  `data.cases` jednego scenariusza (§A7, planer faza 4 i plan naprawczy). JUnit 5: `@ParameterizedTest`; JUnit 4:
+  jedna metoda z tabelą przypadków i jedną asercją na wszystkie wyniki (wcześniej: zakaz, metoda na scenariusz).
+  §B8: helpery/`@BeforeEach`, `verify` tylko interakcji, o którą chodzi w scenariuszu, bez `verifyZeroInteractions`
+  z rozpędu; generator przegląda swoje metody przed końcem; recenzent zgłasza powtórzenia jako `minor` (bez naprawy).
+  §A1 + generator: starszych formatów metadanych z istniejących testów / instrukcji repo się nie kopiuje
+  (zgłoszenie: druga linia `tc-agent-mode`). Do potwierdzenia porównaniem na tym samym celu.
+
 ## Nie przeniesione (kandydaci, każdy osobno i tylko po porównaniu)
 
 - plan naprawczy tylko ze zmianami, generator bez recenzji przy nowym planie, `gate_checks` (B3 E0, D98);

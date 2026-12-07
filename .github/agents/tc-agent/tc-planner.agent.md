@@ -42,8 +42,10 @@ wrote; do not rediscover it by grepping.
 
 **When `review_path` is set** this is a REPAIR_PLAN: the review's `feedback.plan`
 and its findings with `attributed_to: plan` name the gaps your previous plan
-left — for a failed gate, plan one scenario per uncovered branch or surviving
-mutant in the review's `checks` that no existing scenario reaches. Keep what the
+left — for a failed gate, plan the uncovered branches and surviving mutants in
+the review's `checks` that no existing scenario reaches: as new `data.cases` rows
+of a scenario with the same flow (rewritten with `replaces`) when one exists,
+else as a new scenario. Keep what the
 previous plan delivered; the tests of earlier rounds are already in the file.
 `COMPLETE` is wrong here: finding nothing to plan is `BLOCKED` with the reason.
 
@@ -95,7 +97,12 @@ types: `human_decision`, `existing_test`, `builder`, `fixture`, `usage`,
 
 ### Phase 4 — scenarios
 
-Cover the happy paths AND the failure and edge branches in your scope. Prefer
+Cover the happy paths AND the failure and edge branches in your scope — one
+scenario per BEHAVIOR, not per input (§A7): the boundary values of one guard,
+the invalid formats one check rejects, the values one switch maps are rows of
+one scenario's `data.cases`, its evidence covering all their lines. A separate
+scenario only when the flow differs (other mocks, another call, another kind of
+assertion). Prefer
 data from discovered builders and fixtures (`source: existing_builder`,
 `variant: ...`). Do not duplicate what existing tests — human or AI — already
 cover; list them under `context.existing_tests`. Your mode file adds what the

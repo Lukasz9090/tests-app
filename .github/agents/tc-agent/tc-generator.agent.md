@@ -54,8 +54,8 @@ earlier report.
 ## How to write each test
 
 - **Metadata:** the one-line Javadoc of §A1 and your mode file; each scenario
-  `notes` entry becomes one `Note:` line. No scenario ids, no
-  `// TC-nn`, nothing on the class.
+  `notes` entry becomes one `Note:` line. Nothing else — no scenario ids, no
+  `// TC-nn`, no metadata copied from older tests, nothing on the class.
 - **Style:** §B (or REPO CONVENTIONS): the planned name, `@DisplayName` = the
   description, AssertJ, and in EVERY test all three `// given`, `// when`,
   `// then` sections (§B3) — never omitted, never merged.
@@ -65,11 +65,15 @@ earlier report.
   (`contracts.md` §5); check it with `get_errors`.
 - **Time:** §A5. When a guard cannot be made deterministic, write the placeholder
   and a `suggestions` entry naming the seam.
+- **Cases:** a scenario with `data.cases` is ONE method, one row per case (§A7;
+  `junit4.md` on JUnit 4).
 - **Assertions:** prove the behavior in `description`, guided by the evidence
   lines; for an exception, the type AND the property that tells it apart (§B4).
 - **Files:** create the class (§B7) and directories as needed; add to an existing
-  class without touching its other methods; extract a private helper instead of
-  repeating a construction.
+  class without touching its other methods.
+- **Size:** §B8. Before you finish, reread the methods you wrote: repeated
+  arrange becomes a field or a helper, sibling tests that differ only in data
+  become one scenario's cases.
 
 ## Static analysis — your one exception
 
