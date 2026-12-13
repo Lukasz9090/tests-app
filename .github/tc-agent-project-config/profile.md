@@ -10,7 +10,7 @@ described in `.github/agents/tc-agent/docs/configuration.md`.
     "branch_coverage_target_scope": 0.80,
     "mutation_score_target_scope": 0.70
   },
-  "freshness_days": 7,
+  "freshness_days": 0,
   "max_rounds": 3,
   "protected_branches": ["master"]
 }
