@@ -11,8 +11,8 @@ Usage:
 
 Configuration (environment variables, or KEY=value lines in .vuln-agent/sonar.env):
     SONAR_TOKEN    required - never put the token in this file
-    SONAR_ORG      default: DEFAULT_ORG below (always used in lower case)
-    SONAR_PROJECT  default: DEFAULT_PROJECT below
+    SONAR_ORG      required - organization key (always used in lower case)
+    SONAR_PROJECT  required - project key
     SONAR_BRANCH   optional branch name
     SONAR_PR       optional pull request number
     SONAR_URL      default: https://sonarcloud.io
@@ -29,10 +29,6 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 import requests
-
-DEFAULT_ORG = "lukasz9090"
-DEFAULT_PROJECT = "Lukasz9090_tests-app"
-
 
 def load_local_env(path=".vuln-agent/sonar.env"):
     """KEY=value lines from a local, git-ignored file; real environment variables win."""
@@ -207,8 +203,12 @@ def main():
 
     # the organization key in SonarQube Cloud is always lower case;
     # with an upper-case letter api/issues/search silently returns 0 results
-    org = (os.environ.get("SONAR_ORG") or DEFAULT_ORG).lower()
-    project = os.environ.get("SONAR_PROJECT") or DEFAULT_PROJECT
+    org = (os.environ.get("SONAR_ORG") or "").strip().lower()
+    project = (os.environ.get("SONAR_PROJECT") or "").strip()
+    if not org:
+        fail("SONAR_ORG is not set")
+    if not project:
+        fail("SONAR_PROJECT is not set")
     branch = os.environ.get("SONAR_BRANCH")
     pr = os.environ.get("SONAR_PR")
     s = session_from_env()

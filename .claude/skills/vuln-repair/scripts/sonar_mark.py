@@ -14,7 +14,7 @@ Usage (from the repo root):
 
 Configuration (environment, or KEY=value lines in .vuln-agent/sonar.env): SONAR_TOKEN (required: a PERSONAL access token of a user with Browse
 permission; a Scoped Organization Token sqco_... cannot change issues),
-SONAR_ORG, SONAR_URL (default https://sonarcloud.io).
+SONAR_ORG (required), SONAR_URL (default https://sonarcloud.io).
 Output (stdout, JSON): {"issue", "tags_before", "tags_after", "comment_added", "dry_run"}
 Exit codes: 0 ok, 1 API error, 2 usage error.
 """
@@ -37,7 +37,6 @@ def load_local_env(path=".vuln-agent/sonar.env"):
 load_local_env()
 
 BASE_URL = os.environ.get("SONAR_URL", "https://sonarcloud.io")
-DEFAULT_ORG = "lukasz9090"
 TAGS = ("agent-suspected-fp", "agent-needs-human", "agent-fix-pending")
 
 
@@ -74,7 +73,10 @@ def main() -> int:
         return 2
     s = requests.Session()
     s.headers["Authorization"] = f"Bearer {token}"
-    org = (os.environ.get("SONAR_ORG") or DEFAULT_ORG).lower()
+    org = (os.environ.get("SONAR_ORG") or "").strip().lower()
+    if not org:
+        print("ERROR: SONAR_ORG is not set", file=sys.stderr)
+        return 2
 
     def call(method, path, **data):
         r = s.request(method, f"{BASE_URL}{path}", timeout=60,

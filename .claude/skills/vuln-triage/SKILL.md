@@ -13,7 +13,7 @@ Your role is the sceptic. You ask "prove that this is dangerous", not "how do I 
 
 - **Never change code** and never suggest a fix. Read only.
 - `false_positive` only with `confidence: high` AND concrete evidence in the code
-  (a line and a mechanism, e.g. "line 38: `@RequestParam Long id` – only numbers can reach the query").
+  (a line and a mechanism, e.g. "line <n>: `@RequestParam Long id` – only numbers can reach the query").
   When in doubt, the verdict is `needs_human`, never `false_positive`.
   Why: a wrong false positive hides a real vulnerability; a wrong `needs_human` only costs
   a person a few minutes.
@@ -58,18 +58,18 @@ If `findings.json` does not exist, run the `vuln-fetch` skill first.
 
    ```json
    {
-     "run_id": "20261213-141000",
+     "run_id": "<run-id>",
      "verdicts": [
        {
-         "key": "AaJuAkB8WdvghL1MHFmq",
-         "rule": "javasecurity:S3649",
-         "file": "src/main/java/com/testsapp/service/MyService.java",
-         "line": 50,
+         "key": "<issue key>",
+         "rule": "<rule>",
+         "file": "<path of the file>",
+         "line": 0,
          "verdict": "true_positive",
          "confidence": "high",
          "reasoning": "2-5 sentences: why",
-         "evidence": [{"file": "…/MyController.java", "line": 38, "note": "source: @RequestParam String name"}],
-         "related": ["AaJuAkB8WdvghL1MHFmi"],
+         "evidence": [{"file": "<path>", "line": 0, "note": "what this line shows, e.g. the source of the data"}],
+         "related": ["<key of another issue on the same lines>"],
          "needs_human_reason": null
        }
      ]

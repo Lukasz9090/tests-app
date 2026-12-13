@@ -27,16 +27,16 @@ Not allowed in the fix:
 Why so strict: a reviewer must see at a glance that the change does exactly one thing.
 A small diff is easy to trust and easy to revert; a "nice" bigger diff is neither.
 
-Examples (tests-app):
+Typical size of a fix, by rule:
 
-| Issue | Line | Fix | Changed lines |
-|---|---|---|---|
-| S2245 `generateToken` | 77 `Random random = new Random();` | `Random random = new SecureRandom();` | 1 + import |
-| S3752 `findUsers` | 37 `@RequestMapping("/users")` | `@GetMapping("/users")` | 1 (+ import if missing) |
-| S4507 `hashPassword` | 69 `e.printStackTrace();` | `logger.error("Hashing failed", e);` | 1 |
-| S5145 `checkAndSaveNewPass` | 36 `logger.info("pass: {}", pass);` | `logger.info("password change requested");` | 1 |
-| S5145 `findUsers` | 39 `logger.info("Searching users: " + name);` | remove `\r` and `\n` from `name` in this line | 1 |
-| S3649 / S2077 `findUsersByName` | 50 (+49 creates the `Statement`) | `PreparedStatement` + `setString`, **no** try-with-resources | 49–50 + 1 new (`extra_lines: 2`) |
+| Rule | Kind of fix | Changed lines |
+|---|---|---|
+| S2245 weak random | `new Random()` → `new SecureRandom()` | 1 + import |
+| S3752 HTTP method not set | `@RequestMapping` → the matching `@GetMapping` / `@PostMapping` / … | 1 (+ import if missing) |
+| S4507 debug feature | `printStackTrace()` → a call to the existing logger | 1 |
+| S5145 log injection, secret in the log | stop logging the secret value | 1 |
+| S5145 log injection, user input | remove `\r` and `\n` from the value in this line | 1 |
+| S3649 / S2077 SQL injection | `Statement` → `PreparedStatement` + parameter binding, **no** try-with-resources | issue line + the line that creates the statement + 1 new (`extra_lines: 2`) |
 
 ## Other rules
 
@@ -144,9 +144,9 @@ as a subagent: subagents cannot start their own subagents, so it would not work.
 
 **5. Understand the problem.** Read `rule_info` (if `description_html` is empty, open
 `rule_info.url`), the `flows` path (source → sink) and the file. Decide what exactly on the
-issue line is the problem. Example: for S5145 in `checkAndSaveNewPass` the flow shows that a
-**password** from `@RequestParam` goes to the log – the right fix is to not log the
-password, not to remove `\r\n`.
+issue line is the problem. Example: when the S5145 flow shows that a **password** from a
+request parameter goes to the log, the right fix is to not log the password, not to remove
+`\r\n`.
 
 **6. Fix.** Change only the allowed area: the issue lines, imports, and at most
 `extra_lines` more lines in the same method (`method_lines` from step 3).
@@ -178,8 +178,9 @@ python $S/baseline.py --file <file> --line <the changed issue line>
   use the error text; every attempt goes again through step 7). After that, stop as
   `needs_human` with the test name and "expected / got" from `failing_tests`.
   Typical cases that go to a human, and that is correct: a characterization test froze the
-  behavior for strange input (e.g. `findUsersByName("O'Brien") → []`), or a test calls an
-  endpoint with POST after you changed `@RequestMapping` to `@GetMapping`.
+  behavior for unusual input (e.g. a name with an apostrophe that used to return an empty
+  result), or a test calls an endpoint with POST after you changed `@RequestMapping` to
+  `@GetMapping`.
 
 **9. Commit** – production code only:
 
@@ -188,9 +189,9 @@ git add <file>
 git commit -m "fix(security): <what, short> (<rule>)" -m "<body>"
 ```
 
-Body: the Sonar link (`url`), the changed lines (e.g. `MyService.java: 49-50, +1 line; import`),
+Body: the Sonar link (`url`), the changed lines (e.g. `<File>.java: <from>-<to>, +1 line; import`),
 and the issues closed by the same change: keys from `selected.same_lines` whose lines are in
-the changed area (e.g. `java:S2077 AaJu…Fmi`).
+the changed area (e.g. `<rule> <key>`).
 
 **10. Final check.** `git diff origin/<base>...HEAD --stat`: apart from the `[TC-AGENT]`
 commits from step 4, only the vulnerable file is changed.

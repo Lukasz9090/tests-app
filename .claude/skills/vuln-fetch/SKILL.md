@@ -28,12 +28,13 @@ The script reads environment variables, or `KEY=value` lines from the local file
 | Variable | Meaning |
 |---|---|
 | `SONAR_TOKEN` | required; a personal access token (My Account > Security). A Scoped Organization Token (`sqco_…`) can read, but `sonar_mark.py` cannot tag or comment with it |
-| `SONAR_ORG`, `SONAR_PROJECT` | optional, defaults are in the script |
+| `SONAR_ORG`, `SONAR_PROJECT` | required; the organization key and the project key in SonarQube Cloud |
 | `SONAR_BRANCH` or `SONAR_PR` | optional, to read a branch or a pull request |
 | `REQUESTS_CA_BUNDLE` | optional, CA file when an antivirus or a proxy inspects HTTPS |
 
-If `SONAR_TOKEN` is not set, stop and ask the user to set it in their shell or in
-`.vuln-agent/sonar.env` (never ask them to paste the token into the chat).
+If `SONAR_TOKEN`, `SONAR_ORG` or `SONAR_PROJECT` is not set, stop and ask the user to set
+it in their shell or in `.vuln-agent/sonar.env` (never ask them to paste the token into the
+chat).
 
 When Sonar does not return the source code (some tokens cannot read `api/sources/*`),
 `code_snippet` is read from the local file and `code_snippet_source` is `local`.
@@ -60,7 +61,7 @@ When Sonar does not return the source code (some tokens cannot read `api/sources
    | Message | What to do |
    |---|---|
    | `ERROR: HTTP 401` or `token is not valid` | stop; ask the user for a valid token |
-   | `ERROR: SONAR_TOKEN is not set` | stop; ask the user to set the variable |
+   | `ERROR: SONAR_TOKEN / SONAR_ORG / SONAR_PROJECT is not set` | stop; ask the user to set the variable |
    | `ERROR: SSL error` | stop; tell the user to set `REQUESTS_CA_BUNDLE` to the company CA file (company proxy) |
    | `WARNING: nothing to do with severity … used the fallback …` | continue; tell the user that there was nothing to do at HIGH or higher (none, or all already handled by the agent), so the list has MEDIUM and higher |
    | `WARNING: the metrics show more vulnerabilities…` | continue, but tell the user: usually a wrong organization / project key or branch |
