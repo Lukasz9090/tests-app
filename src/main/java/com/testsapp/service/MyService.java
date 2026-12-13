@@ -190,5 +190,7 @@ public class MyService {
     // S1144 - nieużywana metoda prywatna
     private void legacyCleanup() {
         logger.info("legacy cleanup");
+
+        logger.info("aaa");
     }
 }
