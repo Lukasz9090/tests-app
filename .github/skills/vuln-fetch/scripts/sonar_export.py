@@ -5,7 +5,7 @@ SonarQube Cloud (sonarcloud.io) to a JSON file for the vuln-* skills.
 
 Needs:  pip install requests
 Usage:
-    python sonar_export.py --out .vuln-agent/findings.json [--min-severity HIGH]
+    python sonar_export.py --out .vuln-agent/findings.json [--min-severity HIGH --fallback-severity MEDIUM]
                            [--min-age-days 7] [--filter impact|type]
                            [--no-hotspots] [--no-enrich]
 
@@ -192,6 +192,8 @@ def main():
     ap.add_argument("--out", default=".vuln-agent/findings.json")
     ap.add_argument("--min-severity", choices=SEVERITY_ORDER,
                     help="keep only items with SECURITY severity >= this value")
+    ap.add_argument("--fallback-severity", choices=SEVERITY_ORDER,
+                    help="when --min-severity keeps nothing, use this lower value instead")
     ap.add_argument("--min-age-days", type=int, default=0,
                     help="keep only issues created at least N days ago")
     ap.add_argument("--filter", choices=["impact", "type"], default="impact",
@@ -284,14 +286,25 @@ def main():
         findings.append((f, h["component"]))
 
     # 5) filters
-    if args.min_severity:
-        floor = SEVERITY_ORDER.index(args.min_severity)
-        findings = [(f, c) for f, c in findings
-                    if SEVERITY_ORDER.index(f["security_severity"]) >= floor]
     if args.min_age_days:
         limit = datetime.now(timezone.utc) - timedelta(days=args.min_age_days)
         findings = [(f, c) for f, c in findings
                     if (parse_date(f["created"]) or limit) <= limit]
+
+    def at_least(items, level):
+        floor = SEVERITY_ORDER.index(level)
+        return [(f, c) for f, c in items if SEVERITY_ORDER.index(f["security_severity"]) >= floor]
+
+    used_severity = args.min_severity
+    if args.min_severity:
+        kept = at_least(findings, args.min_severity)
+        if not kept and args.fallback_severity:
+            used_severity = args.fallback_severity
+            kept = at_least(findings, args.fallback_severity)
+            print(f"WARNING: nothing with severity {args.min_severity} or higher; "
+                  f"used the fallback {args.fallback_severity} or higher "
+                  f"({len(kept)} items)", file=sys.stderr)
+        findings = kept
 
     out = []
     for f, component in findings:
@@ -310,7 +323,8 @@ def main():
         json.dump({"project": project, "organization": org, "branch": branch,
                    "pull_request": pr,
                    "exported_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                   "filters": {"min_severity": args.min_severity,
+                   "filters": {"min_severity": used_severity,
+                               "requested_min_severity": args.min_severity,
                                "min_age_days": args.min_age_days},
                    "count": len(out), "findings": out},
                   fh, ensure_ascii=False, indent=2)
