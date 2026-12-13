@@ -37,8 +37,26 @@ class MyServiceTest {
      * AI-generated placeholder. Mode: characterization, interactive: false
      */
     @Test
-    @Disabled("AI deferred: no JDBC driver for jdbc:h2:mem:testdb is on the classpath and the connection comes from static DriverManager with no injectable DataSource; needs an injected DataSource/JdbcTemplate or an H2 test dependency")
+    @Disabled("AI deferred: no JDBC driver for jdbc:h2:mem:testdb is on the classpath (pom.xml has no H2 dependency) and the connection still comes from static DriverManager.getConnection with no injectable DataSource; the PreparedStatement change adds no seam. Needs an injected DataSource/JdbcTemplate or an H2 test dependency")
     @DisplayName("findUsersByName returns the login of every row whose name matches")
     void shouldReturnMatchingLoginsWhenUsersWithNameExist() {
+    }
+
+    /**
+     * AI-generated test. Mode: characterization, interactive: false
+     */
+    @Test
+    @DisplayName("generateToken returns 'TOKEN-' followed by a non-negative integer below 999999 drawn from a fresh java.util.Random")
+    void shouldReturnTokenPrefixedNumberWhenGeneratingToken() {
+        // given
+        String prefix = "TOKEN-";
+
+        // when
+        String token = service.generateToken();
+
+        // then
+        assertThat(token)
+                .startsWith(prefix)
+                .satisfies(t -> assertThat(Integer.parseInt(t.substring(prefix.length()))).isBetween(0, 999998));
     }
 }

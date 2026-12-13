@@ -8,6 +8,7 @@ import org.springframework.web.bind.MissingPathVariableException;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -75,7 +76,7 @@ public class MyService {
     // S2245 - niebezpieczny generator liczb losowych do tokenów
     // S2119 - Random tworzony przy każdym wywołaniu
     public String generateToken() {
-        Random random = new Random();
+        Random random = new SecureRandom();
         return "TOKEN-" + random.nextInt(999999);
     }
 
