@@ -75,7 +75,6 @@ def main() -> int:
         if tests_report.exists() and c.payload(tests_report).get("dependencies_missing"):
             raise c.CheckError(f"{install} (the tests check had to build them with -am)")
 
-        history = (c.checks_dir(directory) / "pit-history.bin").resolve()
         command = (
             c.mvn_base(repo)
             + c.module_args(module)
@@ -92,11 +91,10 @@ def main() -> int:
                 "-DoutputFormats=XML",
                 "-DtimestampedReports=false",
                 f"-Dthreads={c.pit_threads(repo)}",
-                # Incremental analysis within THIS run: rounds 2 and 3 re-run only the
-                # mutants whose class or covering tests changed. Kept in the run
-                # directory, so another run never inherits stale results.
-                f"-DhistoryInputFile={history}",
-                f"-DhistoryOutputFile={history}",
+                # No -DhistoryInputFile/-DhistoryOutputFile: since PIT 1.23.0 history
+                # (incremental analysis) needs an external plugin, and without one PIT
+                # fails with "History has been enabled but no history plugin has been
+                # installed/activated". Every round runs all mutants of the target.
             ]
         )
 
@@ -113,7 +111,9 @@ def main() -> int:
         if not found:
             failure = c.maven_error(output)
             lowered = failure.lower()
-            if xml_path.parent.exists():
+            # Only blame <outputFormats> when Maven itself succeeded: a failed build can
+            # leave an old pit-reports folder behind and hide the real error.
+            if code == 0 and xml_path.parent.exists():
                 reason = (
                     f"pit-reports exists but mutations.xml does not - add XML to <outputFormats> "
                     f"in the pom (a literal value there overrides -DoutputFormats); full log: {log}"
