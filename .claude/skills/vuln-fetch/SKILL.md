@@ -43,11 +43,16 @@ When Sonar does not return the source code (some tokens cannot read `api/sources
 1. Run from the repository root:
 
    ```
-   python .claude/skills/vuln-fetch/scripts/sonar_export.py --out .vuln-agent/findings.json --min-severity HIGH
+   python .claude/skills/vuln-fetch/scripts/sonar_export.py --out .vuln-agent/findings.json --min-severity HIGH --fallback-severity MEDIUM
    ```
 
-   `--min-severity HIGH` is the default for this skill. Change it only when the user
-   asks: "all" means no `--min-severity`; other values are `BLOCKER`, `MEDIUM`, `LOW`, `INFO`.
+   The default for this skill is HIGH and higher (HIGH + BLOCKER). When there is
+   nothing to do at that level (no issues, or all of them already have an agent tag:
+   `agent-needs-human`, `agent-suspected-fp`, `agent-fix-pending`), the script takes
+   MEDIUM and higher instead and prints a `WARNING:` about it. Change the values only when the user asks: "all" means no
+   `--min-severity` and no `--fallback-severity`; a level the user names (for example
+   "only blockers") means `--min-severity <LEVEL>` without `--fallback-severity`.
+   Levels: `BLOCKER`, `HIGH`, `MEDIUM`, `LOW`, `INFO`.
    Other options: `--min-age-days N`, `--no-hotspots`, `--filter type` (old Sonar taxonomy).
 
 2. Read the lines on stderr. They start with `ERROR:`, `WARNING:` or `INFO:`.
@@ -57,6 +62,7 @@ When Sonar does not return the source code (some tokens cannot read `api/sources
    | `ERROR: HTTP 401` or `token is not valid` | stop; ask the user for a valid token |
    | `ERROR: SONAR_TOKEN is not set` | stop; ask the user to set the variable |
    | `ERROR: SSL error` | stop; tell the user to set `REQUESTS_CA_BUNDLE` to the company CA file (company proxy) |
+   | `WARNING: nothing to do with severity … used the fallback …` | continue; tell the user that there was nothing to do at HIGH or higher (none, or all already handled by the agent), so the list has MEDIUM and higher |
    | `WARNING: the metrics show more vulnerabilities…` | continue, but tell the user: usually a wrong organization / project key or branch |
 
 3. Give a short summary: the number of vulnerabilities by security severity

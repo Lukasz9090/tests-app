@@ -5,7 +5,7 @@ SonarQube Cloud (sonarcloud.io) to a JSON file for the vuln-* skills.
 
 Needs:  pip install requests
 Usage:
-    python sonar_export.py --out .vuln-agent/findings.json [--min-severity HIGH]
+    python sonar_export.py --out .vuln-agent/findings.json [--min-severity HIGH --fallback-severity MEDIUM]
                            [--min-age-days 7] [--filter impact|type]
                            [--no-hotspots] [--no-enrich]
 
@@ -52,6 +52,8 @@ MAX_RESULTS = 10_000     # hard API limit: p * ps <= 10000
 CONTEXT_LINES = 5        # lines of code around the issue in code_snippet
 
 SEVERITY_ORDER = ["INFO", "LOW", "MEDIUM", "HIGH", "BLOCKER"]
+# tags that vuln-triage / vuln-repair put on issues they already handled
+AGENT_TAGS = ("agent-suspected-fp", "agent-needs-human", "agent-fix-pending")
 # old severities (and hotspot probability) mapped to the impact scale
 LEGACY_SEVERITY = {"INFO": "INFO", "MINOR": "LOW", "MAJOR": "MEDIUM",
                    "CRITICAL": "HIGH", "BLOCKER": "BLOCKER",
@@ -192,6 +194,8 @@ def main():
     ap.add_argument("--out", default=".vuln-agent/findings.json")
     ap.add_argument("--min-severity", choices=SEVERITY_ORDER,
                     help="keep only items with SECURITY severity >= this value")
+    ap.add_argument("--fallback-severity", choices=SEVERITY_ORDER,
+                    help="when --min-severity keeps nothing, use this lower value instead")
     ap.add_argument("--min-age-days", type=int, default=0,
                     help="keep only issues created at least N days ago")
     ap.add_argument("--filter", choices=["impact", "type"], default="impact",
@@ -284,14 +288,31 @@ def main():
         findings.append((f, h["component"]))
 
     # 5) filters
-    if args.min_severity:
-        floor = SEVERITY_ORDER.index(args.min_severity)
-        findings = [(f, c) for f, c in findings
-                    if SEVERITY_ORDER.index(f["security_severity"]) >= floor]
     if args.min_age_days:
         limit = datetime.now(timezone.utc) - timedelta(days=args.min_age_days)
         findings = [(f, c) for f, c in findings
                     if (parse_date(f["created"]) or limit) <= limit]
+
+    def at_least(items, level):
+        floor = SEVERITY_ORDER.index(level)
+        return [(f, c) for f, c in items if SEVERITY_ORDER.index(f["security_severity"]) >= floor]
+
+    def open_for_agent(items):
+        # issues the agent already handled (agent-* tag) do not count as work to do
+        return [x for x in items if not set(x[0].get("tags") or []) & set(AGENT_TAGS)]
+
+    used_severity = args.min_severity
+    if args.min_severity:
+        kept = at_least(findings, args.min_severity)
+        if not open_for_agent(kept) and args.fallback_severity:
+            used_severity = args.fallback_severity
+            handled = len(kept)
+            kept = at_least(findings, args.fallback_severity)
+            print(f"WARNING: nothing to do with severity {args.min_severity} or higher "
+                  f"({handled} already handled by the agent); "
+                  f"used the fallback {args.fallback_severity} or higher "
+                  f"({len(kept)} items)", file=sys.stderr)
+        findings = kept
 
     out = []
     for f, component in findings:
@@ -310,7 +331,8 @@ def main():
         json.dump({"project": project, "organization": org, "branch": branch,
                    "pull_request": pr,
                    "exported_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                   "filters": {"min_severity": args.min_severity,
+                   "filters": {"min_severity": used_severity,
+                               "requested_min_severity": args.min_severity,
                                "min_age_days": args.min_age_days},
                    "count": len(out), "findings": out},
                   fh, ensure_ascii=False, indent=2)
