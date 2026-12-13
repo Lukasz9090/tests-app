@@ -52,6 +52,8 @@ MAX_RESULTS = 10_000     # hard API limit: p * ps <= 10000
 CONTEXT_LINES = 5        # lines of code around the issue in code_snippet
 
 SEVERITY_ORDER = ["INFO", "LOW", "MEDIUM", "HIGH", "BLOCKER"]
+# tags that vuln-triage / vuln-repair put on issues they already handled
+AGENT_TAGS = ("agent-suspected-fp", "agent-needs-human", "agent-fix-pending")
 # old severities (and hotspot probability) mapped to the impact scale
 LEGACY_SEVERITY = {"INFO": "INFO", "MINOR": "LOW", "MAJOR": "MEDIUM",
                    "CRITICAL": "HIGH", "BLOCKER": "BLOCKER",
@@ -295,13 +297,19 @@ def main():
         floor = SEVERITY_ORDER.index(level)
         return [(f, c) for f, c in items if SEVERITY_ORDER.index(f["security_severity"]) >= floor]
 
+    def open_for_agent(items):
+        # issues the agent already handled (agent-* tag) do not count as work to do
+        return [x for x in items if not set(x[0].get("tags") or []) & set(AGENT_TAGS)]
+
     used_severity = args.min_severity
     if args.min_severity:
         kept = at_least(findings, args.min_severity)
-        if not kept and args.fallback_severity:
+        if not open_for_agent(kept) and args.fallback_severity:
             used_severity = args.fallback_severity
+            handled = len(kept)
             kept = at_least(findings, args.fallback_severity)
-            print(f"WARNING: nothing with severity {args.min_severity} or higher; "
+            print(f"WARNING: nothing to do with severity {args.min_severity} or higher "
+                  f"({handled} already handled by the agent); "
                   f"used the fallback {args.fallback_severity} or higher "
                   f"({len(kept)} items)", file=sys.stderr)
         findings = kept
