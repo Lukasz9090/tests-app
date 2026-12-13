@@ -1,0 +1,24 @@
+# Rule policy for vuln-repair: only EXCEPTIONS. A rule that is not listed gets `defaults`.
+# Add an entry only when practice shows it is needed.
+#
+#   auto_fix     may the agent fix this rule at all (false -> needs_human, with `reason`)
+#   reason       why auto_fix is false; goes into the Sonar comment
+#   extra_lines  how many lines outside the issue lines (in the same method) the fix may change
+#
+# Keep the format simple (two levels of "key: value", no anchors or lists):
+# the scripts can read it without PyYAML.
+
+defaults:
+  auto_fix: true
+  extra_lines: 0
+
+rules:
+  java:S4790:
+    auto_fix: false
+    reason: "changing the hash algorithm needs a migration of the stored password hashes"
+
+  javasecurity:S3649:
+    extra_lines: 2      # Statement -> PreparedStatement + setString
+
+  java:S2077:
+    extra_lines: 2      # same fix as javasecurity:S3649
