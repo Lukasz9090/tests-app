@@ -2,7 +2,7 @@
 """Run the module tests with JaCoCo and decide if the method with the issue already has tests.
 
 Usage (from the repo root of a single-module Maven project):
-  python .github/skills/vuln-repair/scripts/baseline.py --file <path/To.java> --line <n>
+  python .claude/skills/vuln-repair/scripts/baseline.py --file <path/To.java> --line <n>
          [--min-method-coverage 0.8] [--no-run]
 
 Steps:

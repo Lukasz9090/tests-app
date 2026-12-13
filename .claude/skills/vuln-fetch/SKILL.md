@@ -43,7 +43,7 @@ When Sonar does not return the source code (some tokens cannot read `api/sources
 1. Run from the repository root:
 
    ```
-   python .github/skills/vuln-fetch/scripts/sonar_export.py --out .vuln-agent/findings.json --min-severity HIGH
+   python .claude/skills/vuln-fetch/scripts/sonar_export.py --out .vuln-agent/findings.json --min-severity HIGH
    ```
 
    `--min-severity HIGH` is the default for this skill. Change it only when the user

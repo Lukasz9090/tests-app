@@ -2,7 +2,7 @@
 """Add an agent tag and a comment to ONE SonarQube Cloud issue. Never changes the issue status.
 
 Usage (from the repo root):
-  python .github/skills/vuln-repair/scripts/sonar_mark.py --issue <key>
+  python .claude/skills/vuln-repair/scripts/sonar_mark.py --issue <key>
          --tag agent-suspected-fp|agent-needs-human|agent-fix-pending
          (--comment-file comment.md | --comment "text" | --remove) [--dry-run]
 

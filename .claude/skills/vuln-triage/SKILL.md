@@ -28,7 +28,7 @@ One finding from `.vuln-agent/findings.json`, plus the code of the repository.
 If the user did not name an issue, choose it with the script (never choose yourself):
 
 ```
-python .github/skills/vuln-repair/scripts/select_next.py [--run-id <id>] [--id <key>] [--rule <rule>]
+python .claude/skills/vuln-repair/scripts/select_next.py [--run-id <id>] [--id <key>] [--rule <rule>]
 ```
 
 It prints JSON with `run_id`, `selected` (or `null`) and `skipped`. Keep the `run_id`:
@@ -85,7 +85,7 @@ If `findings.json` does not exist, run the `vuln-fetch` skill first.
    Write the comment to `.vuln-agent/runs/<run-id>/comment-<key>.md` (template below), then:
 
    ```
-   python .github/skills/vuln-repair/scripts/sonar_mark.py --issue <key> --tag <tag> --comment-file .vuln-agent/runs/<run-id>/comment-<key>.md
+   python .claude/skills/vuln-repair/scripts/sonar_mark.py --issue <key> --tag <tag> --comment-file .vuln-agent/runs/<run-id>/comment-<key>.md
    ```
 
    | Verdict | Tag |
@@ -99,7 +99,7 @@ If `findings.json` does not exist, run the `vuln-fetch` skill first.
 7. **Add it to the run report:**
 
    ```
-   python .github/skills/vuln-repair/scripts/report.py --run-id <id> --outcome <suspected_fp|needs_human> --key <key> --rule <rule> --file <file> --line <line> --summary "<one short sentence>" --url <url>
+   python .claude/skills/vuln-repair/scripts/report.py --run-id <id> --outcome <suspected_fp|needs_human> --key <key> --rule <rule> --file <file> --line <line> --summary "<one short sentence>" --url <url>
    ```
 
    A `true_positive` is not reported here: `vuln-repair` reports the result of the fix.

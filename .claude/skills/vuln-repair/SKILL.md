@@ -46,7 +46,7 @@ Examples (tests-app):
   no change in the tc-agent profile.
 - Every `needs_human` ends with the cleanup in "Stop as needs_human" below.
 
-Scripts are in `.github/skills/vuln-repair/scripts/` (below: `$S`). Run everything from the
+Scripts are in `.claude/skills/vuln-repair/scripts/` (below: `$S`). Run everything from the
 repository root.
 
 ## Input
@@ -66,7 +66,20 @@ If `selected` is `null`, show the `skipped` reason and stop.
 ## Preconditions (otherwise stop)
 
 - No changes in tracked files: `git status --porcelain --untracked-files=no` prints nothing.
-  (Untracked files are fine.) Otherwise stop and tell the user – never stash or discard their work.
+  Otherwise stop and tell the user – never stash or discard their work.
+- No untracked files under `src/`: `git status --porcelain -- src/` prints no `??` lines.
+  Untracked files stay in the working tree when you switch branches and Maven compiles them,
+  so they can break the build on the base branch (e.g. tests for a method the base branch
+  does not have). Untracked files elsewhere are fine. Otherwise stop and tell the user which
+  files – never move, stash or delete them.
+- The base branch (step 2) has the tooling: each of these prints nothing
+  (`git cat-file -e origin/<base>:<path>`):
+  `.claude/skills/vuln-repair/scripts/baseline.py`,
+  `.github/agents/tc-agent/tc-orchestrator.agent.md`,
+  `.github/tc-agent-project-config/profile.md`.
+  After the switch, `$S`, `$P` and the tc-agent profile are read from the base branch, so a
+  missing file there makes the run fail half-way. Otherwise stop and tell the user to merge
+  the skills, tc-agent and its project config into `<base>` (or to name another base branch).
 - `selected.policy.auto_fix` is `true`. If it is `false`: stop as `needs_human` with
   `policy.reason` (no branch was created, so there is nothing to clean up).
 
@@ -76,7 +89,8 @@ Remember the current branch (`git branch --show-current`) – you return to it o
 
 **1. Policy.** Read `selected.policy`: `auto_fix` and `extra_lines`.
 
-**2. Branch.** Find the base branch (`main` or `master`, the one that exists on `origin`), then:
+**2. Branch.** The base branch is the one the user named; otherwise `main` or `master`,
+the one that exists on `origin`. Then:
 
 ```
 git fetch origin
@@ -101,7 +115,8 @@ It prints `target` (`Class.method`), `method_lines`, `tests_green`, `needs_tests
 You run the tc-agent protocol yourself, in this conversation. Do not start `tc-orchestrator`
 as a subagent: subagents cannot start their own subagents, so it would not work.
 
-- `$P` = `.github/agents/tc-agent` if it exists, else `~/.copilot/agents/tc-agent`.
+- `$P` = `.github/agents/tc-agent` if it exists, else `~/.claude/agents/tc-agent`, else
+  `~/.copilot/agents/tc-agent`.
 - Read `$P/tc-orchestrator.agent.md`, the sections "Per target" and "Never", and follow them
   for one target. The protocol lives there; do not use an older copy from memory.
 - Your fixed options: `--mode characterization --commit`. Never `--interactive`, never `--max-rounds`.
@@ -111,9 +126,14 @@ as a subagent: subagents cannot start their own subagents, so it would not work.
   ```
 
 - Then loop on `state` and do exactly its `next_action`
-  (PLAN / GENERATE / REVIEW → run the `tc-planner` / `tc-generator` / `tc-reviewer` custom
-  agent as a subagent; WAIT → wait and ask `state` again; FINISH → run `finish`).
+  (PLAN / GENERATE / REVIEW → run the `tc-planner` / `tc-generator` / `tc-reviewer` role
+  as a subagent; WAIT → wait and ask `state` again; FINISH → run `finish`).
   The script decides the next step, not you.
+- In Claude Code the tc roles are not registered agent types (they are Copilot agent files).
+  Start each role with the Agent tool, `subagent_type: general-purpose`, and a prompt of
+  exactly three parts: "Your instructions are in `$P/<role>.agent.md`: read that file first
+  and follow it as your system prompt.", the target, and the `dispatch` object as printed.
+  Ignore the `model:` line of the agent file.
 - Give a subagent ONLY the target and the `dispatch` object from `state`. Say nothing about
   the vulnerability: characterization tests must describe what the code does today, not
   what you are going to change.

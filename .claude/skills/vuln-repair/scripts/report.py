@@ -3,7 +3,7 @@
 copied to .vuln-agent/report.json / report.md). An entry with the same key is replaced.
 
 Usage (from the repo root):
-  python .github/skills/vuln-repair/scripts/report.py --run-id <id>
+  python .claude/skills/vuln-repair/scripts/report.py --run-id <id>
          --outcome fixed|suspected_fp|needs_human|deferred
          --key <issue-key> --rule <rule> --file <path> --line <n>
          --summary "<one short sentence>" [--url <sonar-url>] [--branch <branch>]

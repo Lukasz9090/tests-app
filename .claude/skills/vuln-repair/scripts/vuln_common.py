@@ -8,7 +8,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parent.parent          # .github/skills/vuln-repair
+SKILL_DIR = Path(__file__).resolve().parent.parent          # .claude/skills/vuln-repair
 WORK_DIR = Path(".vuln-agent")                               # relative to the repo root (cwd)
 POLICY_FILE = SKILL_DIR / "rules-policy.yaml"
 PROFILE_FILE = Path(".github/tc-agent-project-config/profile.md")

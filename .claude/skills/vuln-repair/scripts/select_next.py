@@ -2,14 +2,15 @@
 """Pick ONE Sonar issue for this run - a script, not the model, so the choice can be repeated and explained.
 
 Usage (from the repo root):
-  python .github/skills/vuln-repair/scripts/select_next.py [--findings .vuln-agent/findings.json]
+  python .claude/skills/vuln-repair/scripts/select_next.py [--findings .vuln-agent/findings.json]
          [--run-id <id>] [--id <key>] [--rule <rule>] [--freshness-days N]
 
 Skips:
   - hotspots (the PoC handles vulnerabilities only),
   - issues with a tag agent-suspected-fp / agent-needs-human / agent-fix-pending,
   - issues that already have a branch fix/sonar-<key> (remote or local),
-  - issues already judged in THIS run (runs/<run-id>/triage.json),
+  - issues already judged in THIS run (runs/<run-id>/triage.json), except the one named with
+    --id when its verdict is true_positive (that is how vuln-repair picks it up after triage),
   - issues in files changed in git less than freshness_days ago
     (from .github/tc-agent-project-config/profile.md, default 7) -> reported as "deferred".
 
@@ -43,12 +44,13 @@ def existing_fix_branches() -> set:
     return names
 
 
-def judged_in_run(run_id: str) -> set:
+def judged_in_run(run_id: str) -> dict:
+    """key -> verdict of every issue judged in this run."""
     path = vc.WORK_DIR / "runs" / run_id / "triage.json"
     if not path.exists():
-        return set()
+        return {}
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {v.get("key") for v in data.get("verdicts", [])}
+    return {v.get("key"): v.get("verdict") for v in data.get("verdicts", [])}
 
 
 def main() -> int:
@@ -95,7 +97,7 @@ def main() -> int:
         if f"fix/sonar-{f['key']}" in branches:
             skip(f, f"branch fix/sonar-{f['key']} already exists")
             continue
-        if f["key"] in judged:
+        if f["key"] in judged and not (args.id == f["key"] and judged[f["key"]] == "true_positive"):
             skip(f, "already judged in this run")
             continue
         age = vc.file_age_days(f["file"])
