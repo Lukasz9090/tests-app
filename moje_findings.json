@@ -1,0 +1,453 @@
+{
+  "project": "Lukasz9090_tests-app",
+  "organization": "lukasz9090",
+  "branch": null,
+  "pull_request": null,
+  "count": 8,
+  "findings": [
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkCfWdvghL1MHFmu",
+      "rule": "java:S3752",
+      "message": "Explicitly specify the HTTP methods this endpoint accepts.",
+      "severity": "MINOR",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "LOW"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/controller/MyController.java",
+      "start_line": 37,
+      "end_line": 37,
+      "tags": [
+        "cwe",
+        "former-hotspot",
+        "spring"
+      ],
+      "flows": [],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkCfWdvghL1MHFmu",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "HTTP routes should restrict allowed HTTP methods",
+        "description_html": "<p>HTTP routes that do not explicitly restrict which HTTP methods are allowed accept both safe (read-only) and unsafe (state-changing) methods, which\ncan expose the application to CSRF attacks.</p>\n<h2>Why is this an issue?</h2>\n<p>HTTP methods are divided into safe methods (GET, HEAD, OPTIONS), which are intended for read-only operations, and unsafe methods (POST, PUT,\nDELETE), which are intended for state-changing operations. When a route does not restrict which methods it accepts, an attacker can trigger\nstate-changing behavior through a safe method such as GET. CSRF protections typically only apply to unsafe methods, so a route that accepts both can\nbe exploited via a crafted link or image tag without requiring the attacker to bypass CSRF defenses.</p>\n<h3>What is the potential impact?</h3>\n<h4>Cross-Site Request Forgery</h4>\n<p>An attacker can craft a malicious link or page that causes a victim’s browser to issue a state-changing HTTP request to the vulnerable route.\nBecause the request originates from the victim’s authenticated session, the server processes it as legitimate, allowing the attacker to perform\nactions such as deleting records, changing account settings, or initiating transactions on behalf of the victim.</p>\n<h2>How to fix it in Spring</h2>\n<h3>Code examples</h3>\n<p>The following noncompliant example shows a route that applies no method restriction, allowing any HTTP verb to trigger state-changing behavior.\nEach compliant example restricts the route to only the methods appropriate for its purpose.</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\n@RequestMapping(\"/delete_user\")  // Noncompliant: by default all HTTP methods are allowed\npublic String delete1(String username) {\n// state of the application will be changed here\n}\n</pre>\n<h4>Compliant solution</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\n@RequestMapping(\"/delete_user\", method = RequestMethod.POST)\npublic String delete1(String username) {\n// state of the application will be changed here\n}\n</pre>\n<h2>Resources</h2>\n<h3>Documentation</h3>\n<ul>\n  <li><a href=\"https://docs.spring.io/spring-security/site/docs/5.0.x/reference/html/csrf.html#csrf-use-proper-verbs\">Spring Security</a> - Use proper\n  HTTP verbs (CSRF protection)</li>\n</ul>\n<h3>Articles &amp; blog posts</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/www-community/attacks/csrf\">Cross-Site Request Forgery</a></li>\n</ul>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A01_2021-Broken_Access_Control/\">Top 10 2021 Category A1 - Broken Access Control</a></li>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A04_2021-Insecure_Design/\">Top 10 2021 Category A4 - Insecure Design</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa5-broken-access-control.md\">Top 10 2017 Category A5 - Broken Access\n  Control</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/352\">CWE-352 - Cross-Site Request Forgery (CSRF)</a></li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-3752/"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkCfWdvghL1MHFmv",
+      "rule": "javasecurity:S5145",
+      "message": "Log Injection via HTTP request parameter in MyController.findUsers()",
+      "severity": "MINOR",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "LOW"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/controller/MyController.java",
+      "start_line": 39,
+      "end_line": 39,
+      "tags": [
+        "cwe"
+      ],
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 39,
+                "endLine": 39,
+                "startOffset": 8,
+                "endOffset": 47
+              },
+              "msg": "Sink: this invocation is not safe; a malicious value can be used as argument"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 39,
+                "endLine": 39,
+                "startOffset": 20,
+                "endOffset": 46
+              },
+              "msg": "This concatenation can propagate malicious content to the newly created string"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 39,
+                "endLine": 39,
+                "startOffset": 42,
+                "endOffset": 46
+              },
+              "msg": "The malicious content is concatenated into the string"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 38,
+                "endLine": 38,
+                "startOffset": 55,
+                "endOffset": 59
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 38,
+                "endLine": 38,
+                "startOffset": 34,
+                "endOffset": 47
+              },
+              "msg": "Source: a user can craft an HTTP request with malicious content"
+            }
+          ]
+        }
+      ],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkCfWdvghL1MHFmv",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "Logging should not be vulnerable to injection attacks",
+        "description_html": "<h2>Why is this an issue?</h2>\n<p>Log injection occurs when an application fails to sanitize untrusted data used for logging.</p>\n<p>An attacker can forge log content to prevent an organization from being able to trace back malicious activities.</p>\n<h3>What is the potential impact?</h3>\n<p>If an attacker can insert arbitrary data into a log file, the integrity of the chain of events being recorded can be compromised.\n  <br>\n  This frequently occurs because attackers can inject the log entry separator of the logger framework, commonly newlines, and thus insert artificial\n  log entries.\n  <br>\n  Other attacks could also occur requiring only field pollution, such as cross-site scripting (XSS) or code injection (for example, Log4Shell) if the\n  logged data is fed to other application components, which may interpret the injected data differently.\n  <br></p>\n<p>The focus of this rule is newline character replacement.</p>\n<h4>Log Forge</h4>\n<p>An attacker, able to create independent log entries by injecting log entry separators, inserts bogus data into a log file to conceal his malicious\nactivities. This obscures the content for an incident response team to trace the origin of the breach as the indicators of compromise (IoCs) lead to\nfake application events.</p>\n<h2>How to fix it in Java Logging API</h2>\n<h3>Code examples</h3>\n<p>The following code is vulnerable to log injection as it constructs log entries using untrusted data. An attacker can leverage this to manipulate\nthe chain of events being recorded.</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\npublic class Example {\n  private static final Logger logger = Logger.getLogger(\"Logger\");\n\n  protected void doGet(HttpServletRequest request) {\n    String data = request.getParameter(\"data\");\n    if(data != null){\n      logger.log(Level.INFO, \"Data: {0} \", data);\n    }\n  }\n}\n</pre>\n<h4>Compliant solution</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\npublic class Example {\n  private static final Logger logger = Logger.getLogger(\"Logger\");\n\n  protected void doGet(HttpServletRequest request) {\n    String data = request.getParameter(\"data\");\n    if(data != null){\n      data = data.replaceAll(\"[\\n\\r]\", \"_\");\n      logger.log(Level.INFO, \"Data: {0} \", data);\n    }\n  }\n}\n</pre>\n<h3>How does this work?</h3>\n<p>Data used for logging should be content-restricted and typed. This can be done by validating the data content or sanitizing it.\n  <br>\n  Validation and sanitization mainly revolve around preventing carriage return (CR) and line feed (LF) characters. However, further actions could be\n  required based on the application context and the logged data usage.</p>\n<h2>Resources</h2>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A03_2021-Injection/\">Top 10 2021 Category A3 - Injection</a></li>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/\">Top 10 2021 Category A9 - Security Logging and\n  Monitoring Failures</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa1-injection.md\">Top 10 2017 Category A1 - Injection</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xaa-logging-detection-response.md\">Top 10 2017 Category A10 - Insufficient\n  Logging &amp; Monitoring</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/20\">CWE-20 - Improper Input Validation</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/117\">CWE-117 - Improper Output Neutralization for Logs</a></li>\n  <li>STIG Viewer - <a href=\"https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222609\">Application Security and\n  Development: V-222609</a> - The application must not be subject to input handling vulnerabilities.</li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-5145/"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkB8WdvghL1MHFmr",
+      "rule": "javasecurity:S5145",
+      "message": "Log Injection via HTTP request parameter in MyService.checkAndSaveNewPass()",
+      "severity": "MINOR",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "LOW"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/service/MyService.java",
+      "start_line": 36,
+      "end_line": 36,
+      "tags": [
+        "cwe"
+      ],
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 36,
+                "endLine": 36,
+                "startOffset": 12,
+                "endOffset": 41
+              },
+              "msg": "Sink: this invocation is not safe; a malicious value can be used as argument"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 31,
+                "endLine": 31,
+                "startOffset": 36,
+                "endOffset": 47
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 31,
+                "endLine": 31,
+                "startOffset": 16,
+                "endOffset": 35
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 32,
+                "endLine": 32,
+                "startOffset": 8,
+                "endOffset": 43
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 30,
+                "endLine": 30,
+                "startOffset": 50,
+                "endOffset": 54
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 30,
+                "endLine": 30,
+                "startOffset": 12,
+                "endOffset": 42
+              },
+              "msg": "Source: a user can craft an HTTP request with malicious content"
+            }
+          ]
+        }
+      ],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkB8WdvghL1MHFmr",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "Logging should not be vulnerable to injection attacks",
+        "description_html": "<h2>Why is this an issue?</h2>\n<p>Log injection occurs when an application fails to sanitize untrusted data used for logging.</p>\n<p>An attacker can forge log content to prevent an organization from being able to trace back malicious activities.</p>\n<h3>What is the potential impact?</h3>\n<p>If an attacker can insert arbitrary data into a log file, the integrity of the chain of events being recorded can be compromised.\n  <br>\n  This frequently occurs because attackers can inject the log entry separator of the logger framework, commonly newlines, and thus insert artificial\n  log entries.\n  <br>\n  Other attacks could also occur requiring only field pollution, such as cross-site scripting (XSS) or code injection (for example, Log4Shell) if the\n  logged data is fed to other application components, which may interpret the injected data differently.\n  <br></p>\n<p>The focus of this rule is newline character replacement.</p>\n<h4>Log Forge</h4>\n<p>An attacker, able to create independent log entries by injecting log entry separators, inserts bogus data into a log file to conceal his malicious\nactivities. This obscures the content for an incident response team to trace the origin of the breach as the indicators of compromise (IoCs) lead to\nfake application events.</p>\n<h2>How to fix it in Java Logging API</h2>\n<h3>Code examples</h3>\n<p>The following code is vulnerable to log injection as it constructs log entries using untrusted data. An attacker can leverage this to manipulate\nthe chain of events being recorded.</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\npublic class Example {\n  private static final Logger logger = Logger.getLogger(\"Logger\");\n\n  protected void doGet(HttpServletRequest request) {\n    String data = request.getParameter(\"data\");\n    if(data != null){\n      logger.log(Level.INFO, \"Data: {0} \", data);\n    }\n  }\n}\n</pre>\n<h4>Compliant solution</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\npublic class Example {\n  private static final Logger logger = Logger.getLogger(\"Logger\");\n\n  protected void doGet(HttpServletRequest request) {\n    String data = request.getParameter(\"data\");\n    if(data != null){\n      data = data.replaceAll(\"[\\n\\r]\", \"_\");\n      logger.log(Level.INFO, \"Data: {0} \", data);\n    }\n  }\n}\n</pre>\n<h3>How does this work?</h3>\n<p>Data used for logging should be content-restricted and typed. This can be done by validating the data content or sanitizing it.\n  <br>\n  Validation and sanitization mainly revolve around preventing carriage return (CR) and line feed (LF) characters. However, further actions could be\n  required based on the application context and the logged data usage.</p>\n<h2>Resources</h2>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A03_2021-Injection/\">Top 10 2021 Category A3 - Injection</a></li>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/\">Top 10 2021 Category A9 - Security Logging and\n  Monitoring Failures</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa1-injection.md\">Top 10 2017 Category A1 - Injection</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xaa-logging-detection-response.md\">Top 10 2017 Category A10 - Insufficient\n  Logging &amp; Monitoring</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/20\">CWE-20 - Improper Input Validation</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/117\">CWE-117 - Improper Output Neutralization for Logs</a></li>\n  <li>STIG Viewer - <a href=\"https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222609\">Application Security and\n  Development: V-222609</a> - The application must not be subject to input handling vulnerabilities.</li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-5145/"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkB8WdvghL1MHFmi",
+      "rule": "java:S2077",
+      "message": "Make sure using a dynamically formatted SQL query is safe here.",
+      "severity": "MAJOR",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/service/MyService.java",
+      "start_line": 50,
+      "end_line": 50,
+      "tags": [
+        "bad-practice",
+        "cert",
+        "cwe",
+        "former-hotspot",
+        "hibernate",
+        "spring",
+        "sql"
+      ],
+      "flows": [],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkB8WdvghL1MHFmi",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "SQL queries should not be dynamically formatted",
+        "description_html": "<p>Dynamically building SQL query strings can result in broken SQL syntax and open SQL injection attacks.</p>\n<h2>Why is this an issue?</h2>\n<p>When SQL queries are constructed by concatenating or formatting user-supplied values directly into the query string, the structure of the query\nitself can be altered by a malicious input. This rule flags calls to SQL execution functions where the query string is built using string\nconcatenation or format operators rather than parameterized queries or prepared statements. Unlike rule <a href='/organizations/lukasz9090/rules?open=javasecurity%3AS3649&rule_key=javasecurity%3AS3649'>S3649</a>, this rule does not perform\ntaint analysis — it flags all dynamically formatted SQL queries as a potential risk regardless of the data source.</p>\n<h3>What is the potential impact?</h3>\n<h4>SQL injection</h4>\n<p>If any part of a dynamically formatted query string originates from untrusted input, an attacker can manipulate the query to read, modify, or\ndelete data they should not have access to, bypass authentication checks, or in some configurations execute operating system commands.</p>\n<h2>How to fix it</h2>\n<h3>Code examples</h3>\n<p>The following code builds a SQL query by concatenating a value directly into the query string.</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\npublic User getUser(Connection con, String user) throws SQLException {\n\n  Statement stmt1 = null;\n  Statement stmt2 = null;\n  PreparedStatement pstmt;\n  try {\n    stmt1 = con.createStatement();\n    ResultSet rs1 = stmt1.executeQuery(\"GETDATE()\"); // No issue; hardcoded query\n\n    stmt2 = con.createStatement();\n    ResultSet rs2 = stmt2.executeQuery(\"select FNAME, LNAME, SSN \" +\n                 \"from USERS where UNAME=\" + user);  // Noncompliant\n\n    pstmt = con.prepareStatement(\"select FNAME, LNAME, SSN \" +\n                 \"from USERS where UNAME=\" + user);  // Noncompliant\n    ResultSet rs3 = pstmt.executeQuery();\n\n    //...\n}\n\npublic User getUserHibernate(org.hibernate.Session session, String data) {\n\n  org.hibernate.Query query = session.createQuery(\n            \"FROM students where fname = \" + data);  // Noncompliant\n  // ...\n}\n</pre>\n<h4>Compliant solution</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\npublic User getUser(Connection con, String user) throws SQLException {\n\n  Statement stmt1 = null;\n  PreparedStatement pstmt = null;\n  String query = \"select FNAME, LNAME, SSN \" +\n                 \"from USERS where UNAME=?\"\n  try {\n    stmt1 = con.createStatement();\n    ResultSet rs1 = stmt1.executeQuery(\"GETDATE()\");\n\n    pstmt = con.prepareStatement(query);\n    pstmt.setString(1, user);\n    ResultSet rs2 = pstmt.executeQuery();\n\n    //...\n  }\n}\n\npublic User getUserHibernate(org.hibernate.Session session, String data) {\n\n  org.hibernate.Query query =  session.createQuery(\"FROM students where fname = ?\");\n  query = query.setParameter(0,data);  // Good; Parameter binding escapes all input\n</pre>\n<h2>Resources</h2>\n<h3>Articles &amp; blog posts</h3>\n<ul>\n  <li>Derived from FindSecBugs rules <a href=\"https://h3xstream.github.io/find-sec-bugs/bugs.htm#SQL_INJECTION_JPA\">Potential SQL/JPQL Injection\n  (JPA)</a>, <a href=\"https://h3xstream.github.io/find-sec-bugs/bugs.htm#SQL_INJECTION_JDO\">Potential SQL/JDOQL Injection (JDO)</a>, <a\n  href=\"https://h3xstream.github.io/find-sec-bugs/bugs.htm#SQL_INJECTION_HIBERNATE\">Potential SQL/HQL Injection (Hibernate)</a></li>\n</ul>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A03_2021-Injection/\">Top 10 2021 Category A3 - Injection</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa1-injection.md\">Top 10 2017 Category A1 - Injection</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/89\">CWE-89 - Improper Neutralization of Special Elements used in an SQL Command</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/943\">CWE-943 - Improper Neutralization of Special Elements in Data Query Logic</a></li>\n  <li><a\n  href=\"https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/rules/input-validation-and-data-sanitization-ids/ids00-j\">CERT, IDS00-J.</a> - Prevent SQL injection</li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-2077/"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkB8WdvghL1MHFmq",
+      "rule": "javasecurity:S3649",
+      "message": "SQL Injection via HTTP request parameter in MyService.findUsersByName()",
+      "severity": "BLOCKER",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "BLOCKER"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/service/MyService.java",
+      "start_line": 50,
+      "end_line": 50,
+      "tags": [
+        "android",
+        "cwe",
+        "sql"
+      ],
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 50,
+                "endLine": 50,
+                "startOffset": 27,
+                "endOffset": 99
+              },
+              "msg": "Sink: this invocation is not safe; a malicious value can be used as argument"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 50,
+                "endLine": 50,
+                "startOffset": 45,
+                "endOffset": 98
+              },
+              "msg": "This concatenation can propagate malicious content to the newly created string"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 50,
+                "endLine": 50,
+                "startOffset": 88,
+                "endOffset": 92
+              },
+              "msg": "The malicious content is concatenated into the string"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 45,
+                "endLine": 45,
+                "startOffset": 40,
+                "endOffset": 51
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/service/MyService.java",
+              "textRange": {
+                "startLine": 45,
+                "endLine": 45,
+                "startOffset": 24,
+                "endOffset": 39
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 40,
+                "endLine": 40,
+                "startOffset": 15,
+                "endOffset": 46
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 38,
+                "endLine": 38,
+                "startOffset": 55,
+                "endOffset": 59
+              },
+              "msg": "This instruction can propagate malicious content"
+            },
+            {
+              "component": "Lukasz9090_tests-app:src/main/java/com/testsapp/controller/MyController.java",
+              "textRange": {
+                "startLine": 38,
+                "endLine": 38,
+                "startOffset": 34,
+                "endOffset": 47
+              },
+              "msg": "Source: a user can craft an HTTP request with malicious content"
+            }
+          ]
+        }
+      ],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkB8WdvghL1MHFmq",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "Database queries should not be vulnerable to injection attacks",
+        "description_html": "<h2>Why is this an issue?</h2>\n<p>Database injections (such as SQL injections) occur in an application when the application retrieves data from a user or a third-party service and\ninserts it into a database query without sanitizing it first.</p>\n<p>If an application contains a database query that is vulnerable to injections, it is exposed to attacks that target any database where that query is\nused.</p>\n<p>A user with malicious intent is able to modify the existing query to change its logic to a malicious one.</p>\n<p>After creating the malicious request, the attacker can attack the databases affected by this vulnerability without relying on any\npre-requisites.</p>\n<h3>What is the potential impact?</h3>\n<p>In the context of a web application that is vulnerable to SQL injection:\n  <br>\n  After discovering the injection, attackers inject data into the vulnerable field to execute malicious commands in the affected databases.</p>\n<p>Below are some real-world scenarios that illustrate some impacts of an attacker exploiting the vulnerability.</p>\n<h4>Identity spoofing and data manipulation</h4>\n<p>A malicious database query enables privilege escalation or direct data leakage from one or more databases. This threat is the most widespread\nimpact.</p>\n<h4>Data deletion and denial of service</h4>\n<p>The malicious query makes it possible for the attacker to delete data in the affected databases.\n  <br>\n  This threat is particularly insidious if the attacked organization does not maintain a disaster recovery plan (DRP).</p>\n<h4>Chaining DB injections with other vulnerabilities</h4>\n<p>Attackers who exploit SQL injections rely on other vulnerabilities to maximize their profits.\n  <br>\n  Most of the time, organizations overlook some defense in depth measures because they assume attackers cannot reach certain points in the\n  infrastructure. This misbehavior can lead to multiple attacks with great impact:</p>\n<ul>\n  <li>When secrets are stored unencrypted in databases: Secrets can be exfiltrated and lead to compromise of other components.</li>\n  <li>If server-side OS and/or database permissions are misconfigured, injection can lead to remote code execution (RCE).\n    <ul>\n      <li>See <a href=\"https://blog.sonarsource.com/exploiting-hibernate-injections/\">our article on this topic</a></li>\n    </ul></li>\n</ul>\n<h2>How to fix it in Spring Data Cassandra</h2>\n<h3>Code examples</h3>\n<p>The following code is an example of a simple API endpoint designed to read public messages. It is vulnerable to CQL injection because\nuser-controlled data is inserted directly into a query string. The application assumes that incoming data always has a specific range of characters\nand ignores that some characters may change the query logic to a malicious one.</p>\n<p>In this particular case, the query can be exploited with the following values:</p>\n<ul>\n  <li><code>user=foo'/*</code></li>\n  <li><code>date=*/AND date = 'xxxx-yy-zz</code></li>\n</ul>\n<p>By adapting and inserting these values, an attacker can bypass the <code>private = false</code> condition and get access to private messages.</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"22\" data-diff-type=\"noncompliant\">\n@RestController\npublic class ApiController\n{\n    @Autowired\n    CqlSession cqlSession;\n\n    @GetMapping(value = \"/read\")\n    @ResponseBody\n    public List&lt;String&gt; readPublicOnly(\n            @RequestParam(\"user\") String user,\n            @RequestParam(\"date\") String date)\n    {\n        String query = \"SELECT content FROM app.message WHERE user = '\" + user + \"' AND private = false AND date = '\"+ date +\"'\";\n\n        CqlOperations template = new CqlTemplate(cqlSession);\n        return template.queryForList(query, String.class); //Noncompliant\n    }\n}\n</pre>\n<h4>Compliant solution</h4>\n<pre data-diff-id=\"22\" data-diff-type=\"compliant\">\n@RestController\npublic class ApiController\n{\n    @Autowired\n    CqlSession cqlSession;\n\n    @GetMapping(value = \"/read\")\n    @ResponseBody\n    public List&lt;String&gt; readPublicOnly(\n            @RequestParam(\"user\") String user,\n            @RequestParam(\"date\") String date)\n    {\n        String query = \"SELECT content FROM app.message WHERE user = ? AND private = false AND date = ?\";\n\n        CqlOperations template = new CqlTemplate(cqlSession);\n        LocalDate filterDate = LocalDate.parse(date);\n        return template.queryForList(query, String.class, user, filterDate);\n    }\n}\n</pre>\n<h3>How does this work?</h3>\n<h4>Use prepared statements</h4>\n<p>As a rule of thumb, the best approach to protect against injections is to systematically ensure that untrusted data cannot break out of an\ninterpreted context.</p>\n<p>For database queries, prepared statements are a natural mechanism to achieve this due to their internal workings.\n  <br>\n  Here is an example with the following query string (Java SE syntax):</p>\n<pre>\nSELECT * FROM users WHERE user = ? AND pass = ?\n</pre>\n<p><strong>Note: Placeholders may take different forms, depending on the library used. For the above example, the question mark symbol '?' was used as\na placeholder.</strong></p>\n<p>When a prepared statement is used by an application, the database server compiles the query logic even before the application passes the literals\ncorresponding to the placeholders to the database.\n  <br>\n  Some libraries expose a <code>prepareStatement</code> function that explicitly does so, and some do not - because they do it transparently.</p>\n<p>The compiled code that contains the query logic also includes the placeholders: they serve as parameters.</p>\n<p>After compilation, the query logic is frozen and cannot be changed.\n  <br>\n  So when the application passes the literals that replace the placeholders, they are not considered application logic by the database.</p>\n<p>Consequently, the database server prevents the dynamic literals of a prepared statement from affecting the underlying query, and thus sanitizes\nthem.</p>\n<p>On the other hand, the application does not automatically sanitize third-party data (for example, user-controlled data) inserted directly into a\nquery. An attacker who controls this third-party data can cause the database to execute malicious code.</p>\n<h2>Resources</h2>\n<h3>Articles &amp; blog posts</h3>\n<ul>\n  <li><a href=\"https://blog.sonarsource.com/exploiting-hibernate-injections/\">SonarSource, Exploiting Hibernate Injections</a></li>\n  <li><a href=\"https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html\">OWASP, SQL Injection Prevention Cheat\n  Sheet</a></li>\n</ul>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A03_2021-Injection/\">Top 10 2021 Category A3 - Injection</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa1-injection.md\">Top 10 2017 Category A1 - Injection</a></li>\n  <li>OWASP - <a href=\"https://owasp.github.io/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation.html\">Mobile Top 10 2024\n  Category M4 - Insufficient Input/Output Validation</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/20\">CWE-20 - Improper Input Validation</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/89\">CWE-89 - Improper Neutralization of Special Elements used in an SQL Command</a></li>\n  <li><a\n  href=\"https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/rules/input-validation-and-data-sanitization-ids/ids00-j\">CERT, IDS00-J.</a> - Prevent SQL injection</li>\n  <li>STIG Viewer - <a href=\"https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222607\">Application Security and\n  Development: V-222607</a> - The application must not be vulnerable to SQL Injection.</li>\n  <li>STIG Viewer - <a href=\"https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222609\">Application Security and\n  Development: V-222609</a> - The application must not be subject to input handling vulnerabilities.</li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-3649/"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkB8WdvghL1MHFmj",
+      "rule": "java:S4790",
+      "message": "Make sure this weak hash algorithm is not used in a sensitive context here.",
+      "severity": "CRITICAL",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "HIGH"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/service/MyService.java",
+      "start_line": 64,
+      "end_line": 64,
+      "tags": [
+        "cryptography",
+        "cwe",
+        "former-hotspot"
+      ],
+      "flows": [],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkB8WdvghL1MHFmj",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "Weak hashing algorithms should not be used",
+        "description_html": "<p>Using a weak hashing algorithm to protect sensitive data can compromise the security guarantees the hash is meant to provide.</p>\n<h2>Why is this an issue?</h2>\n<p>Cryptographic hash algorithms such as MD2, MD4, MD5, MD6, HAVAL-128, DSA (which uses SHA-1), RIPEMD, RIPEMD-128, RIPEMD-160, and SHA-1 are no\nlonger considered secure, because it is computationally feasible to find two different inputs that produce the same hash output — a collision. Message\nauthentication code (MAC) algorithms such as HMAC-MD5 or HMAC-SHA1 use these weak hash functions as building blocks and are likewise considered legacy\nalgorithms. When a weak hashing algorithm is used to protect sensitive data — such as storing passwords, generating security tokens, or verifying data\nintegrity — its weakness can be exploited to defeat that protection.</p>\n<h3>What is the potential impact?</h3>\n<h4>Breach of confidentiality</h4>\n<p>When weak hashing is used for password storage or security tokens, an attacker who obtains the hashed values can recover the original data more\neasily through brute force or precomputed (rainbow table) attacks.</p>\n<h4>Data integrity compromise</h4>\n<p>When weak hashing is used to verify the integrity of data or downloaded files, an attacker can craft a different input that produces the same hash,\nallowing them to substitute malicious content without detection.</p>\n<h2>How to fix it</h2>\n<p>To hash passwords or other sensitive data, use a slow, memory-hard algorithm specifically designed for that purpose. In order of preference:\n<code>Argon2</code>, <code>scrypt</code>, <code>bcrypt</code>, or <code>PBKDF2</code>. These algorithms make brute-force and rainbow-table attacks\ncomputationally expensive.</p>\n<p>For non-sensitive use cases such as data integrity or fingerprinting, use a modern cryptographic hash function such as <code>SHA-256</code>,\n<code>SHA-512</code>, or <code>SHA-3</code>.</p>\n<h3>Code examples</h3>\n<p>The following noncompliant example uses a weak hashing algorithm that is vulnerable to collision and preimage attacks.</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\nMessageDigest md1 = MessageDigest.getInstance(\"SHA\");  // Noncompliant: SHA is not a standard name, for most security providers it's an alias of SHA-1\nMessageDigest md2 = MessageDigest.getInstance(\"SHA1\");  // Noncompliant\n</pre>\n<h4>Compliant solution</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\nMessageDigest md1 = MessageDigest.getInstance(\"SHA-512\");\n</pre>\n<h2>Resources</h2>\n<h3>Documentation</h3>\n<ul>\n  <li>OWASP CheatSheet - <a href=\"https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html\">Password Storage Cheat\n  Sheet</a></li>\n</ul>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A02_2021-Cryptographic_Failures/\">Top 10 2021 Category A2 - Cryptographic Failures</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa3-sensitive-data-disclosure.md\">Top 10 2017 Category A3 - Sensitive Data\n  Exposure</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa6-security-misconfiguration.md\">Top 10 2017 Category A6 - Security\n  Misconfiguration</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/1240\">CWE-1240 - Use of a Risky Cryptographic Primitive</a></li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-4790/"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkB8WdvghL1MHFmk",
+      "rule": "java:S4507",
+      "message": "Make sure this debug feature is deactivated before delivering the code in production.",
+      "severity": "MINOR",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "LOW"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/service/MyService.java",
+      "start_line": 69,
+      "end_line": 69,
+      "tags": [
+        "cwe",
+        "debug",
+        "error-handling",
+        "former-hotspot",
+        "spring",
+        "user-experience"
+      ],
+      "flows": [],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkB8WdvghL1MHFmk",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "Debugging features should not be enabled in production",
+        "description_html": "<p>Development tools and frameworks usually have options to make debugging easier for developers, but these features should never be enabled for\napplications deployed in production.</p>\n<h2>Why is this an issue?</h2>\n<p>Debug instructions or error messages can leak detailed information about the system, such as the application’s path, file names, or stack traces.\nThe rule flags configurations and API calls that enable debug features, including stack trace printing, verbose logging, debug mode flags, and remote\ndebugging endpoints.</p>\n<h3>What is the potential impact?</h3>\n<h4>Information disclosure</h4>\n<p>Attackers can exploit debug output to learn internal application details, file paths, stack traces, and configuration data that can be leveraged to\ncraft further attacks.</p>\n<h4>Increased attack surface</h4>\n<p>Debug features may expose remote debugging endpoints, profiling APIs, or detailed error pages that significantly increase the attack surface of the\napplication.</p>\n<h2>How to fix it in Java SE</h2>\n<h3>Code examples</h3>\n<p>Debug features should be disabled or guarded by environment checks before deploying to production.</p>\n<p><code>Throwable.printStackTrace(...)</code> prints a Throwable and its stack trace to <code>System.Err</code> (by default) which is not easily\nparseable and can expose sensitive information:</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\ntry {\n  /* ... */\n} catch(Exception e) {\n  e.printStackTrace(); // Noncompliant\n}\n</pre>\n<h4>Compliant solution</h4>\n<p>Loggers should be used (instead of <code>printStackTrace</code>) to print throwables:</p>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\ntry {\n  /* ... */\n} catch(Exception e) {\n  LOGGER.log(\"context\", e);\n}\n</pre>\n<h2>Resources</h2>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A05_2021-Security_Misconfiguration/\">Top 10 2021 Category A5 - Security Misconfiguration</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa3-sensitive-data-disclosure.md\">Top 10 2017 Category A3 - Sensitive Data\n  Exposure</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/489\">CWE-489 - Active Debug Code</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/215\">CWE-215 - Information Exposure Through Debug Information</a></li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-4507/"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "key": "AaJuAkB8WdvghL1MHFml",
+      "rule": "java:S2245",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "severity": "MAJOR",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "file": "src/main/java/com/testsapp/service/MyService.java",
+      "start_line": 77,
+      "end_line": 77,
+      "tags": [
+        "cryptography",
+        "cwe",
+        "former-hotspot"
+      ],
+      "flows": [],
+      "url": "https://sonarcloud.io/project/issues?id=Lukasz9090_tests-app&open=AaJuAkB8WdvghL1MHFml",
+      "code_snippet": null,
+      "rule_info": {
+        "name": "Pseudorandom number generators (PRNGs) should not be used in security contexts",
+        "description_html": "<p>Pseudorandom number generators (PRNGs) produce sequences that only approximate true randomness and are not suitable for security-sensitive\ncontexts.</p>\n<h2>Why is this an issue?</h2>\n<p>When software generates predictable values in a context requiring unpredictability, an attacker who knows or can guess the internal state of the\nPRNG may predict the next value that will be generated. The rule flags the use of non-cryptographic PRNGs in contexts where a cryptographically secure\npseudorandom number generator (CSPRNG) is required, such as generating encryption keys, tokens, or other secret values.</p>\n<p>As the <code>java.util.Random</code> class relies on a non-cryptographic pseudorandom number generator, this class and the related\n<code>java.lang.Math.random()</code> method should not be used for security-critical applications or for protecting sensitive data. In such contexts,\nthe <code>java.security.SecureRandom</code> class which relies on a CSPRNG should be used instead.</p>\n<h3>What is the potential impact?</h3>\n<h4>Predictable values</h4>\n<p>If an attacker can predict the values generated by a PRNG, they may be able to guess session tokens, encryption keys, password reset links, or\nother secrets, leading to unauthorized access or impersonation.</p>\n<h4>Broken cryptography</h4>\n<p>Using a non-cryptographic PRNG to generate keys or initialization vectors weakens the security of the cryptographic scheme, potentially making it\ntrivially breakable.</p>\n<h2>How to fix it</h2>\n<h3>Code examples</h3>\n<p>Use a cryptographically secure pseudorandom number generator (CSPRNG) instead of a non-cryptographic PRNG.</p>\n<h4>Noncompliant code example</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"noncompliant\">\nRandom random = new Random(); // Noncompliant\nbyte bytes[] = new byte[20];\nrandom.nextBytes(bytes);\n</pre>\n<h4>Compliant solution</h4>\n<pre data-diff-id=\"1\" data-diff-type=\"compliant\">\nSecureRandom random = new SecureRandom();\nbyte bytes[] = new byte[20];\nrandom.nextBytes(bytes);\n</pre>\n<h2>Resources</h2>\n<h3>Documentation</h3>\n<ul>\n  <li>OWASP - <a href=\"https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html#secure-random-number-generation\">Secure\n  Random Number Generation Cheat Sheet</a></li>\n</ul>\n<h3>Standards</h3>\n<ul>\n  <li>OWASP - <a href=\"https://owasp.org/Top10/A02_2021-Cryptographic_Failures/\">Top 10 2021 Category A2 - Cryptographic Failures</a></li>\n  <li>OWASP - <a href=\"https://github.com/OWASP/Top10/blob/master/2017/en/0xa3-sensitive-data-disclosure.md\">Top 10 2017 Category A3 - Sensitive Data\n  Exposure</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/338\">CWE-338 - Use of Cryptographically Weak Pseudo-Random Number Generator\n  (PRNG)</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/330\">CWE-330 - Use of Insufficiently Random Values</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/326\">CWE-326 - Inadequate Encryption Strength</a></li>\n  <li>CWE - <a href=\"https://cwe.mitre.org/data/definitions/1241\">CWE-1241 - Use of Predictable Algorithm in Random Number Generator</a></li>\n  <li>OWASP - <a href=\"https://mas.owasp.org/checklists/MASVS-CRYPTO/\">Mobile AppSec Verification Standard - Cryptography Requirements</a></li>\n  <li>OWASP - <a href=\"https://owasp.github.io/www-project-mobile-top-10/2016-risks/m5-insufficient-cryptography.html\">Mobile Top 10 2016 Category M5\n  - Insufficient Cryptography</a></li>\n  <li>OWASP - <a href=\"https://owasp.github.io/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography.html\">Mobile Top 10 2024 Category\n  M10 - Insufficient Cryptography</a></li>\n  <li><a href=\"https://cmu-sei.github.io/secure-coding-standards/sei-cert-oracle-coding-standard-for-java/rules/miscellaneous-msc/msc02-j\">CERT,\n  MSC02-J.</a> - Generate strong random numbers</li>\n</ul>",
+        "url": "https://rules.sonarsource.com/java/RSPEC-2245/"
+      }
+    }
+  ]
+}
