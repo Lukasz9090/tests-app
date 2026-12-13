@@ -10,8 +10,8 @@ import java.io.IOException;
 import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -46,8 +46,9 @@ public class MyService {
         List<String> result = new ArrayList<>();
         try {
             Connection conn = DriverManager.getConnection(DB_URL, "sa", dbPassword);
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery("SELECT login FROM users WHERE name = '" + name + "'");
+            PreparedStatement stmt = conn.prepareStatement("SELECT login FROM users WHERE name = ?");
+            stmt.setString(1, name);
+            ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 result.add(rs.getString(1));
             }
@@ -190,5 +191,7 @@ public class MyService {
     // S1144 - nieużywana metoda prywatna
     private void legacyCleanup() {
         logger.info("legacy cleanup");
+
+        logger.info("aaa");
     }
 }

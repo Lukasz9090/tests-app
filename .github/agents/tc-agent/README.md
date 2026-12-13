@@ -1,199 +1,178 @@
-# Test Agent — PoC (copilot-cli)
+# tc-agent — AI test pipeline
 
-Trzy agenty z architektury: **Test Planner** (plan z evidence), **Test Generator**
-(kod testów) i **Test Reviewer** (uruchomienie, metryki, decyzja). Orchestrator
-jest kolejnym krokiem — na razie agenty uruchamia się ręcznie, po kolei.
+tc-agent writes JUnit tests for one Java class (or method) in a Maven project.
+It trusts only the committed code, the tests and git — no memory between runs.
 
-## Instalacja w repozytorium docelowym
+![tc-agent architecture](docs/architecture.svg)
 
-1. Skopiuj katalog `.github/agents/` do roota repo Java (Maven).
-2. Dodaj do `.gitignore` JEDNĄ linię (całe runtime agentów):
-   ```
-   .test-agent/
-   ```
+## Agents
 
-Nie ma kroku trzeciego: wszystkie skrypty używają wyłącznie biblioteki
-standardowej Pythona (3.8+), więc działają na systemowym interpreterze — bez
-venva, bez `pip install`.
+| agent | job |
+|---|---|
+| `tc-orchestrator` | the one you call. Runs the scripts and calls the other agents. |
+| `tc-planner` | decides WHAT to test (scenarios, data, evidence). |
+| `tc-generator` | writes the test code. Never runs anything. |
+| `tc-reviewer` | runs tests, coverage and mutations; decides ACCEPT or repair. |
 
-## Struktura
+## Install
 
-```
-.github/agents/
-├── test-planner.agent.md
-├── test-planner/
-│   ├── scripts/  build_context.py, compute_confidence.py, verify_refs.py
-│   └── schemas/  test-plan.schema.json
-├── test-generator.agent.md
-├── test-generator/
-│   └── schemas/  generation-report.schema.json
-├── test-reviewer.agent.md
-├── test-reviewer/
-│   ├── scripts/  _common.py, run_tests.py, coverage.py, mutation.py
-│   └── schemas/  review.schema.json
-└── common/
-    └── scripts/  md_payload.py, validate_plan.py             # współdzielone
-.test-agent/                    # RUNTIME (gitignore):
-├── plans/<Target>/             #   plan-vN.md, generation-report-vN.md, review-vN-rM.md
-├── context/<Target>/           #   context-pack.md
-├── checks/<Target>/            #   tests-rM.md, coverage-rM.md, mutation-rM.md, jacoco.exec, pit-history.bin
-└── project-profile.md          #   progi i wersje narzędzi (opcjonalny)
-```
+**Once per computer (every project):** IntelliJ (GitHub Copilot plugin), Copilot CLI
+and VS Code read personal agents from `~/.copilot/agents`:
 
-## Pipeline (deterministyczna kanapka)
+    git clone <tc-agent repository URL> ~/.copilot/agents/tc-agent
+    pip install -r ~/.copilot/agents/tc-agent/requirements.txt
 
-```
-PLANNER:   build_context.py → test-planner → verify_refs.py + validate_plan.py
-GENERATOR: plan + pack (+ review) → test-generator → testy + generation-report-vN.md
-REVIEWER:  run_tests.py → coverage.py → mutation.py → test-reviewer → review-vN-rM.md
-```
+On Windows the folder is `%USERPROFILE%\.copilot\agents\tc-agent`. Update with
+`git pull` in that folder. If your Copilot does not list agents from a subfolder,
+copy the four `*.agent.md` files one level up, to `~/.copilot/agents/`.
 
-## Uruchomienie
+**Or per repository:** the same folder in `.github/agents/tc-agent/`. A copy in
+the repository wins over the global one, so a team can pin a version.
 
-```bash
-copilot --agent=test-planner   -p "target: src/main/java/com/acme/OrderService.java, mode: legacy"
-copilot --agent=test-generator -p "target: OrderService"
-copilot --agent=test-reviewer  -p "target: OrderService"
-```
+## Project requirements
 
-albo interaktywnie: `copilot` → `/agent` → wybór agenta.
+1. Maven project with JUnit 5 or JUnit 4 — taken from what the module's tests import, from the poms only if it has none (`junit` in the profile overrides both).
+2. **JaCoCo and PIT need no pom entry.** The checks call their goals by full coordinates, so an untouched pom works; a version declared in the pom is used, otherwise the agent's default. One exception: on **JUnit 5**, PIT needs `org.pitest:pitest-junit5-plugin` in the pom — a plain dependency with `<scope>test</scope>` is enough (a dependency of the `pitest-maven` plugin works too); without it mutation testing is reported as unavailable.
+3. Git, and Python 3 with the package's `requirements.txt` installed (see Install).
+4. Copilot custom agents enabled; `.test-agent/` in `.gitignore` (run files live there).
 
-Tryby Plannera: `legacy` (default, characterization), `spec-driven` (+ ścieżka
-spec), `interactive` (agent zadaje pytania przy brakach evidence).
-Wynik Plannera: `.test-agent/plans/<Target>/plan-v<N>.md` — katalog per target,
-plik per wersja; repair podnosi numer wersji, plików nie edytujemy.
+## How to run
 
-Generator nie uruchamia testów (to rola Reviewera); mockuje klasy `*Repository`
-jako granicę bazy; scenariusz niedeterministyczny bez seamu (np. brak `Clock`)
-oznacza BLOCKED z sugestią zmiany kodu. Gdy istnieje review, Generator
-implementuje scenariusze `NEW`/`MODIFIED` **oraz** każde TC wymienione
-w `feedback.implementation`, niezależnie od flagi `change`.
+In Copilot Chat choose **tc-orchestrator** and say what you want, for example:
 
-## Reviewer — checki i decyzje
+    Generate tests for SimpleCalculatorService, mode characterization, commit
+    Generate tests for OrderService.create, mode spec-driven, spec docs/order-spec.md, interactive
+    Generate tests for TransferService, data examples in docs/test-data-examples.md
 
-Trzy skrypty, wołane przez agenta etapowo (drogie dopiero po tanich):
+The orchestrator turns this into `tc_orchestrate.py start` with these options:
 
-```bash
-python .github/agents/test-reviewer/scripts/run_tests.py <Target> --repo . --repeat 2
-python .github/agents/test-reviewer/scripts/coverage.py  <Target> --repo .
-python .github/agents/test-reviewer/scripts/mutation.py  <Target> --repo .
-```
+| option | meaning |
+|---|---|
+| target | `ClassName` or `ClassName.methodName`. One or a list. |
+| `--mode characterization` (default) | Freeze the CURRENT behavior, bugs included. Tests describe what the code does now. |
+| `--mode spec-driven` | Tests follow the specification (`--spec`), only its requirements. Runs even when the gates are met (`SPEC_REVIEW`). A test that fails because the code does not do what the spec says is kept disabled (`AI spec-mismatch`) and listed at the top of the report. |
+| `--spec <path>` | The specification file for spec-driven mode. |
+| `--interactive` | The planner may ask questions (what to freeze, example data). Also turns off the freshness guard. |
+| `--test-data <path>` | A file of example business values, used in any mode (repeatable). Say it in the prompt: "examples are in docs/test-data-examples.md". Without it, only `--interactive` makes the planner ask. |
+| `--max-rounds <n>` (3) | Max generate + review rounds in the whole run; a new plan version uses up a round too. Default from the profile's `max_rounds`. |
+| `--commit` | Commit the new test files at the end — see **Commit**. |
 
-- `run_tests.py` — **jedyny krok, który buduje projekt**; dba o to, żeby agent
-  JaCoCo był dopięty **dokładnie raz**, więc `coverage.py` raportuje z gotowego
-  `jacoco.exec` bez ponownego uruchamiania testów. Rozróżnia błąd kompilacji od
-  oblanego testu oraz błąd **w asercji** od błędu **przed asercją**
-  (`failure_phase`).
+## Flow
 
-  > **Dlaczego „dokładnie raz":** jeśli pom już binduje `prepare-agent`, a skrypt
-  > dołoży fully-qualified goal, forkowana JVM dostaje dwa `-javaagent` i pada na
-  > `LinkageError: duplicate class definition for java.lang.$JaCoCo` — surefire
-  > raportuje wtedy „forked VM terminated without properly saying goodbye" i zero
-  > uruchomionych testów. Skrypt wykrywa binding w pomie i wtedy NIE wstrzykuje
-  > swojego agenta (`--force-agent` wymusza, gdy execution siedzi w nieaktywnym
-  > profilu). Konsekwencja dla kontraktu „runnable": fully-qualified goals są
-  > uzupełnieniem konfiguracji poma, nigdy jej duplikatem.
-- `coverage.py` — cel `jacoco:report` wołany bezpośrednio (bez kompilacji);
-  zakres = metoda targetu, jeśli plan ją wskazuje, inaczej klasa; zwraca
-  konkretne niepokryte linie, nie sam procent.
-- `mutation.py` — PIT z `targetClasses`/`targetTests`; zwraca survivorów
-  z linią i mutatorem. Flaga `--history` (domyślnie wyłączona) włącza plik
-  historii — w PIT ≥ 1.20 wymaga komercyjnego pluginu arcmutate, bez niego run
-  kończy się błędem „History has been enabled but no history plugin".
+1. **start** — derive-state checks the target: git state, tests, JaCoCo, PIT. Verdict:
+   - `DONE` — tests exist, green, gates met, code unchanged → nothing to do;
+   - `PLAN` — something is missing (no tests, coverage/mutation gap, untested or changed methods, stale tests
+     that fail — a test is stale when the target changed in git after the test's own last commit);
+   - `RED` — existing tests fail → a human must look;
+   - `BLOCKED` — target has uncommitted changes, is not committed, or is too fresh (characterization only).
+2. **PLAN → GENERATE → REVIEW**, repeated until the reviewer accepts or `--max-rounds` (3) review
+   rounds are spent. The reviewer's decision picks the next step: repair the code, repair the plan, or accept.
+3. **FINISH** — writes `run-report.md`, prints it, and commits if `--commit` was given.
 
-Exit code'y są rozłączne: `0` = bramka spełniona, `1` = defekt jakościowy
-(repair), `2` = check się nie wykonał → `BLOCKED`, nigdy „passed".
+Outcomes: `DONE`, `DONE_PARTIAL` (placeholders left), `BLOCKED`, `RED`, `ESCALATED` (round limit reached or a human decision is needed). Commit your production code first — a dirty target is always BLOCKED.
 
-Decyzje Reviewera: `ACCEPT` | `ACCEPT_PARTIAL` (są scenariusze BLOCKED, których
-regeneracja nie naprawi) | `REPAIR_IMPLEMENTATION` | `REPAIR_PLAN` |
-`NEEDS_TRIAGE` (test oblał w asercji w trybie spec-driven/interactive — kod może
-być zabugowany, decyduje człowiek) | `BLOCKED`.
+## Configuration
 
-## Weryfikacja ręczna (niezależnie od agenta)
+The agent works without any configuration: every setting has a default. To change one,
+create the **optional** folder `.github/tc-agent-project-config/` in your repository —
+next to the agent, never inside it, so updating the agent never touches your settings:
 
-```bash
-python .github/agents/test-planner/scripts/compute_confidence.py .test-agent/plans/<Target>/plan-v<N>.md --write
-python .github/agents/test-planner/scripts/verify_refs.py .test-agent/plans/<Target>/plan-v<N>.md --repo .
-python .github/agents/common/scripts/validate_plan.py .test-agent/plans/<Target>/plan-v<N>.md .github/agents/test-planner/schemas/test-plan.schema.json
-python .github/agents/common/scripts/validate_plan.py .test-agent/plans/<Target>/generation-report-v<N>.md .github/agents/test-generator/schemas/generation-report.schema.json
-python .github/agents/common/scripts/validate_plan.py .test-agent/plans/<Target>/review-v<N>-r<M>.md .github/agents/test-reviewer/schemas/review.schema.json
-```
+    .github/
+    ├── agents/tc-agent/               ← the agent (this folder): replaced as a whole on update
+    └── tc-agent-project-config/       ← optional, yours: only the files you need
+        ├── profile.md                 ← values that differ from the defaults
+        ├── conventions.md             ← your test style
+        └── test-data-examples.md      ← example business values
 
-Exit code walidatora: 0 = artefakt poprawny, 1 = INVALID_ARTIFACT (wypisuje
-wszystkie naruszenia ze ścieżkami, np. `$.scenarios[3].evidence[0]: unexpected
-property 'note'`), 2 = błędny schemat lub złe wywołanie.
+Each file is optional; an example of each, and every key with its default, is in
+`docs/configuration.md`. `start` warns about a file in that folder the agent does not read.
 
-`validate_plan.py` implementuje podzbiór JSON Schema 2020-12 używany przez te
-schematy (type, required, properties, additionalProperties, items, minItems,
-minimum/maximum, minLength, pattern, enum, const, allOf/anyOf/oneOf/not,
-if/then/else, lokalny `$ref`) — **bez żadnych zależności**, nic nie trzeba
-instalować. Poprawność sprawdzona jednorazowo, poza repo, przez porównanie
-werdyktów z referencyjną implementacją na 5000 mutacji planu i review: 100%
-zgodności.
+- **`profile.md`** (json block): gates (`branch_coverage_target_scope` 0.80,
+  `mutation_score_target_scope` 0.70), `max_rounds` (3), `freshness_days` (7),
+  `protected_branches` (default `["master", "main"]`), `flaky_repeat`, `pit_threads`, `instruction_paths`, `test_data_paths`,
+  `junit`, `tooling`, and the maven keys (`maven_timeout_seconds`, `maven_also_make`,
+  `maven_skip_main_compile`, `maven_goals_only`, `maven_args`, `maven_snapshot_updates`).
+- **`conventions.md`** — this repo's test style; read first among the style rules.
+- **`test-data-examples.md`** — example business values; always in the context pack.
+- **Other style rules** — `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`
+  (by `applyTo`) and `AGENTS.md`. Repo rules override the default style in
+  `references/conventions.md` §B, never §A.
 
-## Jak ocenić, czy Planner działa dobrze (checklista PoC)
+Default style: `shouldXxxWhenYyy`, `// given / // when / // then`, AssertJ, Mockito for repositories, class under test as a field, class `<Target>Test`.
 
-- [ ] każdy `ref` w evidence **istnieje naprawdę** w repo (klasa, test, linia)
-  — to najważniejszy test; zmyślony ref = porażka prime directive
-- [ ] dane scenariuszy wskazują na **istniejące buildery/fixtures**, a nie
-  wymyślone wartości typu `new Customer("John", ...)`
-- [ ] scenariusze pokrywają gałęzie widoczne w kodzie (nie tylko happy path)
-- [ ] scenariusze **nie duplikują** istniejących testów (te są w
-  `context.existing_tests`)
-- [ ] wątpliwe przypadki wylądowały w `deferred` z sensownym pytaniem,
-  a nie w `scenarios` z naciąganym evidence
-- [ ] confidence odpowiada intuicji (test+builder wysoko, sam enum nisko)
-- [ ] status zgodny z zawartością (READY_PARTIAL gdy jest deferred itd.)
+## Commit (`--commit`)
 
-Uruchom na 2–3 różnych klasach (prosta / z zależnościami / legacy god class)
-i na minimum 2 różnych repo — to weryfikuje repo-agnostyczność.
+- Only on `DONE` or `DONE_PARTIAL`, and only the test files this run wrote.
+- On a protected branch it first creates a new branch `tc-agent/<target>/<run-id>`.
+- Message: title `[TC-AGENT] Add tests for <target>.`, a 2–5 sentence summary of the whole run
+  (written by the reviewer), then facts (mode, target sha, counts, gates, suggestions) — nothing from `.test-agent/`.
+- Never pushes.
 
-## Jak ocenić, czy Reviewer działa dobrze
+## What you get
 
-- [ ] każdy `location` w findings da się znaleźć w wyjściu skryptu albo w teście
-- [ ] finding z `attributed_to: plan` ma `checked_scenarios` — widać, które
-  scenariusze sprawdzono, zanim uznano gałąź za lukę planu
-- [ ] feedback jest adresowany liniowo („survivor w linii 147, mutator X"),
-  a nie ogólnikowy („popraw asercje")
-- [ ] PIT nie uruchomił się, gdy testy były czerwone albo coverage poniżej progu
-- [ ] scenariusz BLOCKED z generation-report nie wygenerował pętli repair
-- [ ] brak `pitest-junit5-plugin` daje `SKIPPED_UNAVAILABLE` + `BLOCKED`,
-  nigdy „mutation passed"
+Every run has its own folder `.test-agent/runs/<target>/<run-id>/`:
+`run.json`, `derive-state.md`, `context-pack.md`, `plan-vN.md`,
+`generation-report-vN[-rM].md`, `review-vN-rM.md`, `checks/`, `run-report.md`. Old runs are never read again and never deleted.
+Each generated test method has a one-line Javadoc:
 
-## Kalibracja
+    AI-generated test. Mode: characterization, interactive: false
 
-- Wagi evidence: `WEIGHTS` w `compute_confidence.py` — jedno miejsce, jawne.
-- Progi i wersje narzędzi: `.test-agent/project-profile.md` — kontener markdown
-  z jednym blokiem ```json (polityka org blokuje `.json` i `.yaml`). Blok musi
-  być na poziomie dokumentu, nie wcięty pod punktem listy — parser szuka fence'a
-  od początku linii:
+Optionally followed by `Note: …` — only for a frozen known bug or a human's answer.
+What the test froze is the code at the test's own last commit — git has it.
 
-```json
-{
-  "schema_version": 1,
-  "confidence": { "threshold": 0.75 },
-  "quality_gates": {
-    "branch_coverage_target_scope": 0.80,
-    "mutation_score_target_scope": 0.70
-  },
-  "tooling": { "jacoco_version": "0.8.15", "pit_version": "1.25.9" }
-}
-```
+A scenario that cannot be tested (e.g. code reads `LocalDateTime.now()`) becomes an empty
+method with `AI-generated placeholder. Mode: …` and `@Disabled("AI deferred: <reason>")`.
+Do not delete placeholders — they tell the next run the gap is known.
 
-Brak pliku = defaulty agentów. Skrypty Reviewera przyjmują też `--gate`,
-`--jacoco-version`, `--pit-version` i `--module` jako nadpisanie ad hoc.
+## Good to know
 
-Wersja pluginu rozstrzygana jest w kolejności: **flaga CLI → project-profile.md →
-wersja z poma → default agenta**. Musi być na tyle nowa, żeby przeczytać class
-files Twojego JDK — inaczej `jacoco:report` kończy się `Unsupported class file
-major version NN` (NN−44 = wersja Javy; np. 70 = Java 26, wymaga JaCoCo ≥ 0.8.15).
+- Only the scripts run Maven; the agents never do; to start again, just run again.
+- In PowerShell, quote `-D` args: `mvn "-Dtest=FooTest"`.
 
-## Znane uproszczenia PoC (świadome)
+## Files
 
-- Brak czynnika świeżości w confidence (wejdzie z detekcją STALE, D9).
-- Brak Project Knowledge — każdy run robi discovery od zera.
-- `validate_repository` wykonywane przez agenta wg instrukcji, nie jako
-  osobny skrypt (do wydzielenia w V1).
-- Zakres metody w JaCoCo wyznaczany heurystycznie (od linii metody do linii
-  następnej) — JaCoCo nie podaje zakresów metod wprost.
-- Brak Orchestratora: kolejność agentów i limity iteracji pilnuje człowiek.
+You edit only `.github/tc-agent-project-config/`, if you need it. The package
+(`~/.copilot/agents/tc-agent/` or `.github/agents/tc-agent/`) is the agent itself:
+update it as a whole (`git pull`, or replace the folder). No agent reads this README.
+
+**`.github/tc-agent-project-config/` — this repository's settings (optional folder, every file optional)**
+
+| file | what it is |
+|---|---|
+| `profile.md` | gates, rounds, freshness, protected branches, maven; every key in `docs/configuration.md` |
+| `conventions.md` | your test style; overrides the default style, never the fixed rules |
+| `test-data-examples.md` | example business values: what an id or an account number looks like |
+| `README.md` | optional: a note for your team about this folder |
+
+**`tc-agent/` — the agent**
+
+| file | what it is |
+|---|---|
+| `README.md` | this file |
+| `requirements.txt` | the only Python dependency, `jsonschema` |
+| `docs/configuration.md` | every `profile.md` key with its default |
+| `docs/architecture.svg` | the diagram at the top |
+| `tc-orchestrator.agent.md` | the agent you call: runs the scripts, hands work to the other agents, shows the report |
+| `tc-planner.agent.md` | decides what to test and with which data; writes the plan |
+| `tc-generator.agent.md` | writes the tests and placeholders the plan asks for |
+| `tc-reviewer.agent.md` | runs tests, coverage and mutations, judges the tests, accepts or sends them back |
+| `references/contracts.md` | rules for every agent: run files, rounds, which rule wins |
+| `references/conventions.md` | how tests are written: fixed rules (metadata, data, determinism) and the default style |
+| `references/junit4.md` | what differs in a JUnit 4 module |
+| `references/modes/characterization.md` | what freezing the current behavior means for each agent |
+| `references/modes/spec-driven.md` | what testing only the specification means for each agent |
+| `references/modes/interactive.md` | when and what the planner asks you |
+| `schemas/*.schema.json` | the shape of the plan, the generator's report, the review and `profile.md` |
+| `scripts/tc_orchestrate.py` | the state machine: `start`, `state`, `finish`; round limit, report, commit |
+| `scripts/tc_derive_state.py` | at start: what the target needs (git, tests, coverage, mutations) |
+| `scripts/tc_build_context.py` | builds the context pack the planner and the generator read |
+| `scripts/tc_run_tests.py` | runs the target's tests with JaCoCo; the only script that builds |
+| `scripts/tc_coverage.py` | branch coverage of the target against the gate; uncovered lines |
+| `scripts/tc_mutation.py` | PIT on the target only; surviving mutants against the gate |
+| `scripts/tc_javadoc.py` | reads the `AI-generated …` Javadoc line of generated tests |
+| `scripts/tc_git.py` | git facts: sha, uncommitted changes, commit age, changed lines |
+| `scripts/tc_common.py` | shared code: finding the target and its module, the profile, maven calls |
+| `scripts/tc_evidence_strength.py` | grades the evidence of each planned scenario |
+| `scripts/tc_verify_refs.py` | checks that every reference in a plan points at real lines |
+| `scripts/tc_validate_plan.py` | checks a plan, report or review against its schema |
+| `scripts/tc_md_payload.py` | reads and writes the json block inside the run's `.md` files |
